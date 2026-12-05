@@ -38,6 +38,8 @@ export function managePlayerData({ Player, Target, PlayerLeave, carryDelete }) {
 }
 
 export function playerAnimation() { // Her 5 saniye animasyonu kontrol et
+    if (carryEntityData.size === 0) return;
+
     for (const [playerId] of carryEntityData) {
         const player = world.getEntity(playerId);
         player.playAnimation("animation.player.carry", { blendOutTime: 0, stopExpression: "0", controller: "block_hold" });

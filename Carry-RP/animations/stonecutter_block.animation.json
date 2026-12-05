@@ -3,15 +3,16 @@
 	"animations": {
 		"animation.stonecutter_block.loop": {
 			"loop": true,
-			"animation_length": 0.3333,
+			"animation_length": 0.0833,
 			"bones": {
 				"bone": {
 					"relative_to": {
 						"rotation": "entity"
 					},
-					"rotation": {
-						"0.0": [0, 0, 0.01],
-						"0.3333": [-360, 0, 0]
+					"rotation": [0, 0, 0.01],
+					"position": {
+						"0.0": [-0.2, 0, 0],
+						"0.0833": [0.2, 0, 0]
 					}
 				}
 			}

@@ -112,7 +112,7 @@ world.beforeEvents.entityRemove.subscribe(e => {
 
     if (removedEntity.typeId !== "carry_throw:block") return;
     const carriedBlock = world.getAllPlayers().find(p => blockData.get(p.id)?.id === removedEntity.id);
-    system.run(() => { // Eğer blok kaldırılırsa structure'den veriyi sil
+    system.run(() => { // Eğer blok silindiyse structure'den veriyi sil
         if (!carriedBlock) return;
         world.structureManager.delete("blockId:" + carriedBlock.id);
         blockData.delete(carriedBlock.id);

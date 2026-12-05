@@ -13,6 +13,8 @@ export const riderData = new Map();
 export const carrierData = new Map();
 
 export function entityRiding() {
+    if (riderData.size === 0) return;
+
     for (const [riderId, carrierId] of riderData) {
         const rider = world.getEntity(riderId);
         const carrier = world.getEntity(carrierId.id);
@@ -60,6 +62,8 @@ export function addEntityRide({ Player, Target, StartRun, EndRun }) {
         return;
     }
     // ----------------------------------------------------------------
+
+    if (!Target || !Target.isValid) return;
 
     if (Target.getComponent("minecraft:riding") || excludeEntities.includes(Target.typeId)) {
         if (StartRun && EndRun) {

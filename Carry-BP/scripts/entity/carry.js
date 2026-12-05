@@ -116,6 +116,7 @@ class EntityComponentManager {
 
         for (const entityBlockLoc of entityBlockLocs) {
             const block = this.player.dimension.getBlock(entityBlockLoc);
+            if (!block || !block.isValid) return;
 
             if (this.entity.typeId === "carry_throw:block" && (block.typeId === "minecraft:portal" || block.typeId === "minecraft:end_portal")) {
                 managePlayerData({ Player: this.player, carryDelete: true });
@@ -126,6 +127,8 @@ class EntityComponentManager {
 }
 
 export function entityCarrying() {
+    if (carryEntityData.size === 0) return;
+
     for (const [playerId, entityId] of carryEntityData) {
         const player = world.getEntity(playerId);
         const entity = world.getEntity(entityId.id);
@@ -137,8 +140,10 @@ export function entityCarrying() {
         const offHand = player.getComponent(EntityComponentTypes.Equippable)?.getEquipment(EquipmentSlot.Offhand);
         const gamemode = player.getGameMode();
 
-        if (player.isSprinting || player.isEmoting || mainHand || offHand || gamemode === "Spectator" || !entity || !entity?.isValid) {
-            if (entity && entity.typeId === "carry_throw:block") placeBlock(player, entity);
+        if (player.isSprinting || player.isEmoting || mainHand || offHand || gamemode === "Spectator" || !entity || !entity.isValid) {
+            if (entity && entity.typeId === "carry_throw:block")
+                placeBlock(player, entity);
+
 
             player.playSound(sounds.carry.mobDropped, { volume: 1 });
             managePlayerData({ Player: player, Target: entity, carryDelete: true });
@@ -185,6 +190,8 @@ export function powerCount({ Player, EventCancel } = {}) {
         else data.powerCount = true;
         return;
     }
+
+    if (carryEntityData.size === 0) return;
 
     for (const [playerId, data] of carryEntityData) {
         const player = world.getEntity(playerId);

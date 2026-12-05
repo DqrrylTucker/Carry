@@ -38,9 +38,9 @@ export function saveBlock(player, block, e) {
             player.playSound("mob.chicken.plop");
 
             if (horizontalDoubleBlocks.has(block.typeId))
-                saveHorizontalBlock(player, block);
+                saveHorizontalBlock(player, block, identifier);
             else if (verticalDoubleBlocks.has(block.typeId))
-                saveVerticalBlock(player, block);
+                saveVerticalBlock(player, block, identifier);
 
             if (!world.structureManager.get(identifier)) {
                 world.structureManager.createFromWorld(
@@ -56,75 +56,155 @@ export function saveBlock(player, block, e) {
                 for (let i = 0; i < container.size; i++)
                     container.setItem(i, undefined);
 
-
             block.setType("minecraft:air");
             block.setType("minecraft:air"); // iç içe geçmiş bir blok olabileceği için iki kere air yapıyorum
         });
     }
 }
 
-function saveHorizontalBlock(player, block) {
-    const blockLocs = [
-        { x: block.location.x + 1, y: block.location.y, z: block.location.z },
-        { x: block.location.x - 1, y: block.location.y, z: block.location.z },
+function saveHorizontalBlock(player, block, identifier) {
+    const beds = new Set([
+        "minecraft:bed",
+        "minecraft:straw_bed",
+    ]);
 
-        { x: block.location.x, y: block.location.y, z: block.location.z + 1 },
-        { x: block.location.x, y: block.location.y, z: block.location.z - 1 }
-    ];
+    if (beds.has(block.typeId)) {
+        const perm = block.permutation;
+        const isHead = perm.getState("head_piece_bit");
+        const direction = perm.getState("minecraft:cardinal_direction") ?? perm.getState("direction");
 
-    const blockDirection = player.dimension.getBlock(block.location).permutation.getState("minecraft:cardinal_direction");
+        const dirOffsets = {
+            0: { x: 0, z: 1 },
+            "south": { x: 0, z: 1 },
 
-    for (const blockLoc of blockLocs) {
-        const side = player.dimension.getBlock(blockLoc);
-        const sideDirection = side.permutation.getState("minecraft:cardinal_direction");
+            1: { x: -1, z: 0 },
+            "west": { x: -1, z: 0 },
 
-        if (side.typeId !== block.typeId || sideDirection !== blockDirection) continue;
+            2: { x: 0, z: -1 },
+            "north": { x: 0, z: -1 },
 
-        world.structureManager.createFromWorld(
-            "blockId:" + player.id,
-            player.dimension, block.location, blockLoc,
-            { saveMode: StructureSaveMode.World, includeBlocks: true, includeEntities: false }
-        );
+            3: { x: 1, z: 0 },
+            "east": { x: 1, z: 0 }
+        };
 
-        const inventory = side.getComponent("minecraft:inventory");
+        const offset = dirOffsets[direction];
+        const multiplier = isHead ? -1 : 1;
 
-        if (inventory && inventory.container) {
-            const container = inventory.container;
-            for (let i = 0; i < container.size; i++) container.setItem(i, undefined);
+        const sideLoc = {
+            x: block.location.x + (offset.x * multiplier),
+            y: block.location.y,
+            z: block.location.z + (offset.z * multiplier)
+        };
+
+        const sideBlock = player.dimension.getBlock(sideLoc);
+        const sideDirection = sideBlock.permutation.getState("minecraft:cardinal_direction") ?? sideBlock.permutation.getState("direction");
+
+        if (block.typeId === sideBlock.typeId && sideDirection === direction) {
+            const from = {
+                x: Math.min(block.location.x, sideLoc.x),
+                y: block.location.y,
+                z: Math.min(block.location.z, sideLoc.z)
+            };
+            const to = {
+                x: Math.max(block.location.x, sideLoc.x),
+                y: block.location.y,
+                z: Math.max(block.location.z, sideLoc.z)
+            };
+
+            world.structureManager.createFromWorld(
+                identifier,
+                player.dimension,
+                from,
+                to,
+                {
+                    saveMode: StructureSaveMode.World,
+                    includeBlocks: true,
+                    includeEntities: false
+                }
+            );
         }
+    }
 
-        side.setType("minecraft:air");
-        break;
+    else {
+        const blockLocs = [
+            { x: block.location.x + 1, y: block.location.y, z: block.location.z },
+            { x: block.location.x, y: block.location.y, z: block.location.z - 1 },
+            { x: block.location.x, y: block.location.y, z: block.location.z + 1 },
+            { x: block.location.x - 1, y: block.location.y, z: block.location.z }
+        ];
+
+        const blockDirection = block.permutation.getState("minecraft:cardinal_direction");
+
+        for (const blockLoc of blockLocs) {
+            const sideBlock = player.dimension.getBlock(blockLoc);
+            const sideDirection = sideBlock.permutation.getState("minecraft:cardinal_direction");
+            const container = sideBlock.getComponent("minecraft:inventory")?.container;
+
+            if (
+                !container || container.size !== 54 || // çift sandıkların boyutu 54 olduğu için güvenli kontrol
+                block.typeId !== sideBlock.typeId ||
+                blockDirection !== sideDirection
+            ) continue;
+
+            for (let i = 0; i < container.size; i++) container.setItem(i, undefined);
+
+            world.structureManager.createFromWorld(
+                identifier,
+                player.dimension, block.location, blockLoc,
+                { saveMode: StructureSaveMode.World, includeBlocks: true, includeEntities: false }
+            );
+
+            sideBlock.setType("minecraft:air");
+            break;
+        }
     }
 }
 
-function saveVerticalBlock(player, block) {
-    const blockLocs = [
-        { x: block.location.x, y: block.location.y + 1, z: block.location.z },
-        { x: block.location.x, y: block.location.y - 1, z: block.location.z },
-    ];
+function saveVerticalBlock(player, block, identifier) {
+    const isUpper = block.permutation.getState("upper_block_bit");
+    
+    const otherLoc = {
+        x: block.location.x,
+        y: block.location.y + (isUpper ? -1 : 1),
+        z: block.location.z
+    };
 
-    for (const blockLoc of blockLocs) {
-        const side = player.dimension.getBlock(blockLoc);
+    const otherBlock = player.dimension.getBlock(otherLoc);
 
-        if (side.typeId !== block.typeId) continue;
+    if (otherBlock.typeId !== block.typeId) return;
 
-        world.structureManager.createFromWorld(
-            "blockId:" + player.id,
-            player.dimension, block.location, blockLoc,
-            { saveMode: StructureSaveMode.World, includeBlocks: true, includeEntities: false }
-        );
+    world.structureManager.createFromWorld(
+        identifier,
+        player.dimension,
+        block.location,
+        otherLoc,
+        {
+            saveMode: StructureSaveMode.World,
+            includeBlocks: true,
+            includeEntities: false
+        }
+    );
 
-        side.setType("minecraft:air");
-        break;
+    if (isUpper) { // Eşya düşürme ihtimaline karşı
+        block.setType("minecraft:air");
+        otherBlock.setType("minecraft:air");
+        return;
     }
+    otherBlock.setType("minecraft:air");
+    block.setType("minecraft:air");
 }
 
 export function placeBlock(player, target) {
     if (target.typeId !== "carry_throw:block") return;
 
-    const tolerance = 5;
+    const identifier = "blockId:" + player.id;
+    if (!world.structureManager.get(identifier)) {
+        target.remove();
+        return;
+    }
+
     let entityBlockDuration = 0;
+    const tolerance = 5;
     system.run(() => target.triggerEvent("blockSize:big"));
 
     const runIntervalId = system.runInterval(() => {
@@ -150,8 +230,6 @@ export function placeBlock(player, target) {
 
         if (entityBlockDuration >= tolerance) {
             try {
-                const identifier = "blockId:" + player.id;
-
                 world.structureManager.place(
                     identifier,
                     target.dimension, block.location, block.location
@@ -159,9 +237,8 @@ export function placeBlock(player, target) {
 
                 world.structureManager.delete(identifier);
                 target.remove();
-                system.clearRun(runIntervalId);
             } catch { }
         }
         else entityBlockDuration++;
-    })
+    });
 }
