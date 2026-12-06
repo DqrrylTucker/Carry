@@ -6,7 +6,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { world, system } from "@minecraft/server";
+import { world, system, EntityComponentTypes } from "@minecraft/server";
 import { excludeEntities } from "../utils/db";
 
 export const riderData = new Map();
@@ -65,7 +65,7 @@ export function addEntityRide({ Player, Target, StartRun, EndRun }) {
 
     if (!Target || !Target.isValid) return;
 
-    if (Target.getComponent("minecraft:riding") || excludeEntities.includes(Target.typeId)) {
+    if (Target.getComponent(EntityComponentTypes.Riding) || excludeEntities.includes(Target.typeId)) {
         if (StartRun && EndRun) {
             system.clearRun(StartRun); // Run'ları temizleyebiliriz gerek kalmadı
             system.clearRun(EndRun);

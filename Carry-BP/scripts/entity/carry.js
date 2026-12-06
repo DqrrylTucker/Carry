@@ -50,11 +50,11 @@ class EntityComponentManager {
         const entityProperty = entityProperties.find(e => e.typeId === this.entity.typeId);
         const effectDuration = 7;
 
-        if (!this.entity.getComponent("minecraft:is_baby") && entityProperty?.weight)
+        if (!this.entity.getComponent(EntityComponentTypes.IsBaby) && entityProperty?.weight)
             this.player.addEffect("slowness", effectDuration, { amplifier: entityProperty.weight, showParticles: false });
 
         if (entityProperty?.wallClimber) {
-            const distance = 1.50;
+            const distance = 0.50;
 
             const blockLocs = [
                 { x: this.player.location.x + distance, y: this.player.location.y, z: this.player.location.z },
@@ -74,7 +74,7 @@ class EntityComponentManager {
             }
         }
 
-        else if (entityProperty?.Freezer)
+        else if (entityProperty?.freezer)
             this.player.addEffect("freezing", effectDuration, { amplifier: 1, showParticles: false });
 
         else if (this.player.isFalling && entityProperty?.glider)
@@ -100,7 +100,7 @@ class EntityComponentManager {
         }
     }
 
-    blockCheck() {
+    disableDimensionChange() {
         if (this.entity.location.y > 319 || this.entity.location.y < -63) return;
 
         const entityBlockLocs = [
@@ -135,21 +135,21 @@ export function entityCarrying() {
 
         player.addEffect("weakness", 7, { amplifier: 255, showParticles: false });
 
-        const selectedSlot = player.selectedSlotIndex;
-        const mainHand = player.getComponent("minecraft:inventory").container.getItem(selectedSlot);
+        const mainHand = player.getComponent(EntityComponentTypes.Inventory).container.getItem(player.selectedSlotIndex);
         const offHand = player.getComponent(EntityComponentTypes.Equippable)?.getEquipment(EquipmentSlot.Offhand);
         const gamemode = player.getGameMode();
 
         if (player.isSprinting || player.isEmoting || mainHand || offHand || gamemode === "Spectator" || !entity || !entity.isValid) {
             if (entity && entity.typeId === "carry_throw:block") placeBlock(player, entity);
-                
+
             player.playSound(sounds.carry.mobDropped, { volume: 1 });
             managePlayerData({ Player: player, Target: entity, carryDelete: true });
             return;
         }
 
         const playerLoc = player.location;
-        const distance = 0.70;
+        const distance = 0.75;
+        const carryHeight = player.isSneaking ? 0.85 : 1.27; // Oyuncunun eğilip eğilmediğine göre yüksekliği ayarladım
 
         const headPos = player.getHeadLocation();
         const viewDir = player.getViewDirection();
@@ -162,18 +162,17 @@ export function entityCarrying() {
 
         const targetLoc = {
             x: playerLoc.x + (viewDir.x * distance),
-            y: (playerLoc.y + 1.27) + (viewDir.y * distance),
+            y: (playerLoc.y + carryHeight) + (viewDir.y * distance),
             z: playerLoc.z + (viewDir.z * distance)
         };
 
         entity.teleport(targetLoc, { facingLocation: targetFacingLocation });
 
         const manager = new EntityComponentManager(player, entity);
-
         manager.entityHealthShow();
         manager.suffocationBlock();
         manager.useEntityProperties();
-        manager.blockCheck();
+        manager.disableDimensionChange();
     }
 }
 
@@ -183,9 +182,7 @@ export function powerCount({ Player, EventCancel } = {}) {
         EventCancel.cancel = true;
 
         const data = carryEntityData.get(Player.id);
-
-        if (data?.powerCount) data.powerCount = null;
-        else data.powerCount = true;
+        data.powerCount = data.powerCount ? null : true;
         return;
     }
 
@@ -228,17 +225,16 @@ export function takeEntity(player, target, e) {
 
     e.cancel = true;
 
-    const selectedSlot = player.selectedSlotIndex;
-    const mainHand = player.getComponent("minecraft:inventory").container.getItem(selectedSlot);
+    const mainHand = player.getComponent(EntityComponentTypes.Inventory).container.getItem(player.selectedSlotIndex);
     const offHand = player.getComponent(EntityComponentTypes.Equippable)?.getEquipment(EquipmentSlot.Offhand);
 
     if (!mainHand && !offHand) {
-        const targetHealth = target.getComponent("minecraft:health")?.currentValue.toFixed(1); // Küsarıtlı can çıkabileceği için toFixed ile düzeltiyorum
+        const targetHealth = target.getComponent(EntityComponentTypes.Health)?.currentValue.toFixed(1); // Küsarıtlı can çıkabileceği için toFixed ile düzeltiyorum
 
         carryEntityData.set(player.id, { id: target.id, typeId: target.typeId, health: targetHealth });
 
         const manager = new UnlockAbilityManager(player);
-        
+
         manager.enderman();
 
         clearEntityRide(target);

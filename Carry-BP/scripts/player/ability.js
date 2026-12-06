@@ -6,7 +6,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { system, EntityDamageCause, ItemStack, world } from "@minecraft/server";
+import { system, EntityDamageCause, ItemStack, world, EntityComponentTypes } from "@minecraft/server";
 import { carryEntityData } from "../entity/carry";
 import { addEntityRide, clearEntityCarrier, clearEntityRide } from "../entity/ride";
 import { entityProperties, excludeEntities, texts } from "../utils/db";
@@ -90,7 +90,7 @@ export class UnlockAbilityManager {
     snowGolem(damageSource, hurtEntity) {
         if (this.data?.snowGolem) return;
 
-        if (damageSource.cause !== "freezing" && carryEntityData.get(hurtEntity.id)?.typeId !== "minecraft:snow_golem") return;
+        if (damageSource.cause !== "freezing" || carryEntityData.get(hurtEntity.id)?.typeId !== "minecraft:snow_golem") return;
         this.data.snowGolem = true;
         abilityData.set(this.player.id, this.data);
         this.player.setDynamicProperty("snowGolem", true);
@@ -422,7 +422,7 @@ export class UseAbilityManager {
     }
 
     static way(player, target) {
-        if (abilityData.get(player.id)?.abilityPage !== 8 || target.typeId === "carry_throw:block") return;
+        if (abilityData.get(player.id)?.abilityPage !== 8 || target.typeId === "carry_throw:block" || target.typeId === "minecraft:player") return;
         const random = Math.floor(Math.random() * entityProperties.length);
 
         const typeId = entityProperties[random].typeId;
@@ -433,7 +433,7 @@ export class UseAbilityManager {
         }
 
         const spawnEntity = player.dimension.spawnEntity(typeId, player.location);
-        const entityHealth = spawnEntity.getComponent("minecraft:health")?.currentValue.toFixed(1);
+        const entityHealth = spawnEntity.getComponent(EntityComponentTypes.Health)?.currentValue.toFixed(1);
 
         target.remove();
         if (spawnEntity)
@@ -451,56 +451,44 @@ export function abilityBar(player, e) {
 
     ab.abilityPage = (ab?.abilityPage ?? -1) + 1;
     abilityData.set(player.id, ab);
+    let selectedAbility;
+    let color;
 
     system.run(() => {
         switch (ab?.abilityPage) {
-            default: player.sendMessage(">> Normal"); break;
-
-            case 0:
-                if (!ab?.ghast) player.sendMessage({ rawtext: [{ text: ">> Ghast -->§c " }, { translate: texts.howToUnlockAbilities.ghast }] });
-                else player.sendMessage(">> Ghast");
-                break;
-
-            case 1:
-                if (!ab?.breeze) player.sendMessage({ rawtext: [{ text: ">> Breeze -->§c " }, { translate: texts.howToUnlockAbilities.breeze }] });
-                else player.sendMessage(">> Breeze");
-                break;
-
-            case 2:
-                if (!ab?.enderman) player.sendMessage({ rawtext: [{ text: ">> §dEnderman §r-->§c " }, { translate: texts.howToUnlockAbilities.enderman }] });
-                else player.sendMessage(">> §dEnderman");
-                break;
-
-            case 3:
-                if (!ab?.creeper) player.sendMessage({ rawtext: [{ text: ">> §2Creeper §r-->§c " }, { translate: texts.howToUnlockAbilities.creeper }] });
-                else player.sendMessage(">> §2Creeper");
-                break;
-
-            case 4:
-                if (!ab?.snowGolem) player.sendMessage({ rawtext: [{ text: ">> Snow Golem -->§c " }, { translate: texts.howToUnlockAbilities.snowGolem }] });
-                else player.sendMessage(">> Snow Golem");
-                break;
-
-            case 5:
-                if (!ab?.blaze) player.sendMessage({ rawtext: [{ text: ">> §6Blaze §r-->§c " }, { translate: texts.howToUnlockAbilities.blaze }] });
-                else player.sendMessage(">> §6Blaze");
-                break;
-
-            case 6:
-                if (!ab?.warden) player.sendMessage({ rawtext: [{ text: ">> §0Warden §r-->§c " }, { translate: texts.howToUnlockAbilities.warden }] });
-                else player.sendMessage(">> §0Warden");
-                break;
-
-            case 7:
-                if (!ab?.potato) player.sendMessage({ rawtext: [{ text: ">> §gPotato §r-->§c " }, { translate: texts.howToUnlockAbilities.potato }] });
-                else player.sendMessage(">> §gPotato");
-                break;
-
-            case 8:
-                if (!ab?.way) player.sendMessage({ rawtext: [{ text: ">> §vWay? §r-->§c " }, { translate: texts.howToUnlockAbilities.way }] });
-                else player.sendMessage(">> §vWay?");
-                break;
+            default: selectedAbility = "Normal"; break;
+            case 0: selectedAbility = "Ghast"; break;
+            case 1: selectedAbility = "Breeze"; break;
+            case 2: selectedAbility = "Enderman"; color = "§d"; break;
+            case 3: selectedAbility = "Creeper"; color = "§2"; break;
+            case 4: selectedAbility = "Snow Golem"; break;
+            case 5: selectedAbility = "Blaze"; color = "§6"; break;
+            case 6: selectedAbility = "Warden"; color = "§b"; break;
+            case 7: selectedAbility = "Potato"; color = "§g"; break;
+            case 8: selectedAbility = "Way"; color = "§v"; break;
         }
+
+        const merge = selectedAbility.replaceAll(" ", "");
+        const ability = merge.toLowerCase();
+
+        ability === "normal" ? player.sendMessage(">> Normal") :
+            ab[ability] ?
+                player.sendMessage(
+                    {
+                        rawtext: [
+                            { text: ">> " },
+                            { text: color ?? "" },
+                            { text: selectedAbility }]
+                    }) :
+                player.sendMessage(
+                    {
+                        rawtext: [
+                            { text: ">> " },
+                            { text: color ?? "" },
+                            { text: selectedAbility },
+                            { text: " §r--> §c" },
+                            { translate: texts.howToUnlockAbilities[ability] }]
+                    });
     });
 
     if (ab?.abilityPage > maxAbility) ab.abilityPage = undefined;

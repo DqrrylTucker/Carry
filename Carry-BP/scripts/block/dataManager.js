@@ -6,7 +6,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { world, system, StructureSaveMode, TickingAreaManager } from "@minecraft/server";
+import { world, system, StructureSaveMode, TickingAreaManager, EntityComponentTypes } from "@minecraft/server";
 import { carryEntityData } from "../entity/carry";
 import { managePlayerData } from "../player/dataManager";
 import { excludeEntities, horizontalDoubleBlocks, verticalDoubleBlocks } from "../utils/db";
@@ -44,7 +44,7 @@ export function saveBlock(player, block, e) {
             );
 
 
-        const container = block.getComponent("minecraft:inventory")?.container;
+        const container = block.getComponent(EntityComponentTypes.Inventory)?.container;
 
         if (container)
             for (let i = 0; i < container.size; i++)
@@ -121,11 +121,11 @@ function saveHorizontalBlock(player, block, identifier) {
         { x: block.location.x - 1, y: block.location.y, z: block.location.z }
     ];
 
-    const blockContainer = block.getComponent("minecraft:inventory").container;
+    const blockContainer = block.getComponent(EntityComponentTypes.Inventory).container;
 
     for (const blockLoc of blockLocs) {
         const sideBlock = player.dimension.getBlock(blockLoc);
-        const sideContainer = sideBlock.getComponent("minecraft:inventory")?.container;
+        const sideContainer = sideBlock.getComponent(EntityComponentTypes.Inventory)?.container;
 
         if (blockContainer.size > 27) { // çift sandıkların boyutu 54 olduğu için güvenli kontrol
             if (sideBlock.typeId !== block.typeId) continue;

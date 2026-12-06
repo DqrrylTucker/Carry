@@ -56,6 +56,12 @@ world.afterEvents.entityHurt.subscribe(e => {
 
     if (hurtEntity.typeId !== "minecraft:player") return; // Hasar yiyen tipi player mı?
 
+    const manager = new UnlockAbilityManager(hurtEntity);
+    manager.ghast(damageSource, hurtEntity);
+    manager.snowGolem(damageSource, hurtEntity);
+    manager.blaze(damageSource);
+    manager.warden(damageSource);
+
     if (carryEntityData.has(hurtEntity.id)) {
         const target = world.getEntity(carryEntityData.get(hurtEntity.id)?.id);
         placeBlock(hurtEntity, target);
@@ -63,12 +69,6 @@ world.afterEvents.entityHurt.subscribe(e => {
         const carried = world.getAllPlayers().find(c => carryEntityData.get(hurtEntity.id)?.id === c.id); //  Hasar yiyen canlının veri id === carried id
         managePlayerData({ Player: hurtEntity, Target: carried, carryDelete: true });
     }
-
-    const manager = new UnlockAbilityManager(hurtEntity);
-    manager.ghast(damageSource, hurtEntity);
-    manager.snowGolem(damageSource, hurtEntity);
-    manager.blaze(damageSource);
-    manager.warden(damageSource);
 });
 
 world.beforeEvents.playerInteractWithEntity.subscribe(e => {
@@ -100,8 +100,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(e => {
     const { player, block } = e;
     const manager = new UnlockAbilityManager(player);
 
-    const selectedSlot = player.selectedSlotIndex;
-    const mainHand = player.getComponent("minecraft:inventory").container.getItem(selectedSlot);
+    const mainHand = player.getComponent(EntityComponentTypes.Inventory).container.getItem(player.selectedSlotIndex);
     const offHand = player.getComponent(EntityComponentTypes.Equippable)?.getEquipment(EquipmentSlot.Offhand);
 
     if (!mainHand && !offHand) {

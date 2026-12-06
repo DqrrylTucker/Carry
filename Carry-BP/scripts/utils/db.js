@@ -27,7 +27,7 @@ export const entityProperties = [
     // -------------------------------------------------------------- Levitator
 
     // -------------------------------------------------------------- Freezer
-    { typeId: "minecraft:snow_golem", Freezer: true },
+    { typeId: "minecraft:snow_golem", freezer: true },
     // -------------------------------------------------------------- Freezer
 
 
@@ -163,7 +163,7 @@ export const texts = {
         breeze: "howToUnlock.breeze",
         enderman: "howToUnlock.enderman",
         creeper: "howToUnlock.creeper",
-        snowGolem: "howToUnlock.snowGolem",
+        snowgolem: "howToUnlock.snowGolem",
         blaze: "howToUnlock.blaze",
         warden: "howToUnlock.warden",
         potato: "howToUnlock.potato",
