@@ -102,7 +102,7 @@ export const horizontalDoubleBlocks = new Set([
     "minecraft:trapped_chest",
     "minecraft:copper_chest",
     "minecraft:exposed_copper_chest",
-    "minecraft:oxidized_copper_chest",
+    "minecraft:waxed_oxidized_copper_chest",
     "minecraft:waxed_copper_chest",
     "minecraft:waxed_exposed_copper_chest",
     "minecraft:oxidized_copper_chest",
@@ -154,7 +154,8 @@ export const texts = {
         snowGolem: "unlocked.snowGolem",
         blaze: "unlocked.blaze",
         warden: "unlocked.warden",
-        potato: "unlocked.potato"
+        potato: "unlocked.potato",
+        way: "unlocked.way"
     },
 
     howToUnlockAbilities: {
@@ -165,7 +166,8 @@ export const texts = {
         snowGolem: "howToUnlock.snowGolem",
         blaze: "howToUnlock.blaze",
         warden: "howToUnlock.warden",
-        potato: "howToUnlock.potato"
+        potato: "howToUnlock.potato",
+        way: "howToUnlock.way"
     }
 };
 
@@ -407,5 +409,9 @@ export const excludeBlocks = new Set([
     "minecraft:red_shrub",
     "minecraft:calibrated_sculk_sensor",
     "minecraft:bush",
-    "minecraft:kelp"
+    "minecraft:kelp",
+    "minecraft:rail",
+    "minecraft:activator_rail",
+    "minecraft:detector_rail",
+    "minecraft:golden_rail"
 ]);

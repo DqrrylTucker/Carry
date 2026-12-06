@@ -22,6 +22,7 @@ unlocked.snowGolem=Наберись терпения, однажды мы бро
 unlocked.blaze=Огненный шар! [ОТКРЫТО]
 unlocked.warden=Катаклизм! [ОТКРЫТО]
 unlocked.potato=Ложь во спасение! [ОТКРЫТО]
+unlocked.way=КТО ТЫ? [РАЗБЛОКИРОВАНО]
 
 howToUnlock.ghast=Выстрелите 1 стрелой в самого себя [ЗАКРЫТО]
 howToUnlock.breeze=Подбросьте 3 существ в воздух [ЗАКРЫТО]
@@ -31,3 +32,4 @@ howToUnlock.snowGolem=Поднимите снежного голема и пол
 howToUnlock.blaze=Получите урон от огненного шара ифрита [ЗАКРЫТО]
 howToUnlock.warden=Получите урон от утопления [ЗАКРЫТО]
 howToUnlock.potato=Поднимите посаженный картофель [ЗАКРЫТО]
+howToUnlock.way=Поспите в кровати [ЗАБЛОКИРОВАНО]

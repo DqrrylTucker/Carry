@@ -6,7 +6,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { world, system } from "@minecraft/server";
+import { world, system, EntityComponentTypes, EquipmentSlot } from "@minecraft/server";
 import { pushEntity, carryEntityData, takeEntity, powerCount } from "../entity/carry";
 import { managePlayerData } from "../player/dataManager";
 import { abilityBar, UnlockAbilityManager } from "../player/ability";
@@ -19,7 +19,9 @@ world.beforeEvents.playerLeave.subscribe(e => {
 
     if (carryEntityData.has(player.id)) {
         const entity = world.getEntity(carryEntityData.get(player.id).id);
-        if (entity) placeBlock(player, entity);
+        system.run(() => {
+            if (entity) placeBlock(player, entity);
+        });
     }
 
     blockData.delete(player.id);
@@ -43,7 +45,7 @@ world.afterEvents.playerSpawn.subscribe(e => {
     managePlayerData({ Player: player });
 });
 
-world.beforeEvents.entityHurt.subscribe(e => {
+world.afterEvents.entityHurt.subscribe(e => {
     const { damageSource, hurtEntity } = e;
 
     clearEntityRide(hurtEntity); // Ride verisini temizle
@@ -96,11 +98,18 @@ world.beforeEvents.explosion.subscribe(e => {
 
 world.beforeEvents.playerInteractWithBlock.subscribe(e => {
     const { player, block } = e;
-
     const manager = new UnlockAbilityManager(player);
-    manager.potato(block);
 
-    saveBlock(player, block, e);
+    const selectedSlot = player.selectedSlotIndex;
+    const mainHand = player.getComponent("minecraft:inventory").container.getItem(selectedSlot);
+    const offHand = player.getComponent(EntityComponentTypes.Equippable)?.getEquipment(EquipmentSlot.Offhand);
+
+    if (!mainHand && !offHand) {
+        manager.potato(block);
+        saveBlock(player, block, e);
+    }
+
+    system.run(() => manager.way(player));
     if (carryEntityData.has(player.id)) e.cancel = true;
 });
 

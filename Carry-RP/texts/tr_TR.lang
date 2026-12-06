@@ -22,6 +22,7 @@ unlocked.snowGolem=Sabırlı ol bir gün buz gibi bir şeyler fırlatırız! [A�
 unlocked.blaze=Ateş Topu! [AÇILDI]
 unlocked.warden=Ketaklizım! [AÇILDI]
 unlocked.potato=Pembe yalan! [AÇILDI]
+unlocked.way=SEN KIMSIN? [AÇILDI]
 
 howToUnlock.ghast=Kendinize 1 ok fırlatın [KILITLI]
 howToUnlock.breeze=3 canlıyı havaya fırlatın [KILITLI]
@@ -31,3 +32,4 @@ howToUnlock.snowGolem=Kardan adamı taşıyın ve hasar yiyin [KILITLI]
 howToUnlock.blaze=Blaze'in attığı ateş topundan hasar yiyin [KILITLI]
 howToUnlock.warden=Boğulma hasarı alın [KILITLI]
 howToUnlock.potato=Ekilmiş patatesi taşıyın [KILITLI]
+howToUnlock.way=Bir yatakta uyuyun [KILITLI]

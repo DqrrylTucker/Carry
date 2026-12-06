@@ -9,7 +9,7 @@
 import { system, EntityDamageCause, ItemStack, world } from "@minecraft/server";
 import { carryEntityData } from "../entity/carry";
 import { addEntityRide, clearEntityCarrier, clearEntityRide } from "../entity/ride";
-import { excludeEntities, texts } from "../utils/db";
+import { entityProperties, excludeEntities, texts } from "../utils/db";
 
 export const abilityData = new Map();
 
@@ -130,6 +130,17 @@ export class UnlockAbilityManager {
 
         system.run(() => this.unlockedAbilityMessage(texts.unlockedAbilities.potato));
     }
+
+    way(player) {
+        if (this.data?.way) return;
+
+        if (!player.isSleeping) return;
+        this.data.way = true;
+        abilityData.set(player.id, this.data);
+        player.setDynamicProperty("way", true);
+
+        system.run(() => this.unlockedAbilityMessage(texts.unlockedAbilities.way));
+    }
 }
 
 
@@ -158,10 +169,9 @@ export class UseAbilityManager {
             try {
                 const excludeTypes = excludeEntities.slice(1); // Oyuncu dışında diğer canlıları yok say
 
-                if (this.ab?.abilityPage !== undefined || this.ab?.abilityPage !== 2 || this.ab?.abilityPage !== 3)
-                    this.entities = this.target.dimension.getEntities({
-                        location: this.target.location, maxDistance: 1.70, excludeTypes: excludeTypes
-                    }).filter(m => m.id !== this.target.id && m.id !== this.player.id);
+                this.entities = this.target.dimension.getEntities({
+                    location: this.target.location, maxDistance: 1.70, excludeTypes: excludeTypes
+                }).filter(m => m.id !== this.target.id && m.id !== this.player.id);
 
                 switch (this.ab?.abilityPage) {
                     default: // normal
@@ -379,7 +389,7 @@ export class UseAbilityManager {
 
         else
             for (const doomed of this.entities) {
-                doomed.dimension.spawnParticle("minecraft:warden_dig", { x: doomed.location.x, y: doomed.location.y + 0.50, z: doomed.location.z });
+                doomed.dimension.spawnParticle("minecraft:sonic_explosion", { x: doomed.location.x, y: doomed.location.y + 0.50, z: doomed.location.z });
                 this.targetData.set("destroying", { id: doomed.id });
                 break;
             }
@@ -410,6 +420,25 @@ export class UseAbilityManager {
             air destroy`
         );
     }
+
+    static way(player, target) {
+        if (abilityData.get(player.id)?.abilityPage !== 8 || target.typeId === "carry_throw:block") return;
+        const random = Math.floor(Math.random() * entityProperties.length);
+
+        const typeId = entityProperties[random].typeId;
+
+        if (typeId === "minecraft:player" || typeId === target.typeId) {
+            this.way(player, target);
+            return;
+        }
+
+        const spawnEntity = player.dimension.spawnEntity(typeId, player.location);
+        const entityHealth = spawnEntity.getComponent("minecraft:health")?.currentValue.toFixed(1);
+
+        target.remove();
+        if (spawnEntity)
+            carryEntityData.set(player.id, { id: spawnEntity.id, typeId: spawnEntity.typeId, health: entityHealth });
+    }
 }
 
 export function abilityBar(player, e) {
@@ -418,7 +447,7 @@ export function abilityBar(player, e) {
     e.cancel = true;
 
     const ab = abilityData.get(player.id) ?? {};
-    const maxAbility = 7;
+    const maxAbility = 8;
 
     ab.abilityPage = (ab?.abilityPage ?? -1) + 1;
     abilityData.set(player.id, ab);
@@ -465,6 +494,11 @@ export function abilityBar(player, e) {
             case 7:
                 if (!ab?.potato) player.sendMessage({ rawtext: [{ text: ">> §gPotato §r-->§c " }, { translate: texts.howToUnlockAbilities.potato }] });
                 else player.sendMessage(">> §gPotato");
+                break;
+
+            case 8:
+                if (!ab?.way) player.sendMessage({ rawtext: [{ text: ">> §vWay? §r-->§c " }, { translate: texts.howToUnlockAbilities.way }] });
+                else player.sendMessage(">> §vWay?");
                 break;
         }
     });

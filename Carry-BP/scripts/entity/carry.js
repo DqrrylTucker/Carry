@@ -47,7 +47,7 @@ class EntityComponentManager {
     }
 
     useEntityProperties() {
-        const entityProperty = entityProperties.find(mob => mob.typeId === this.entity.typeId);
+        const entityProperty = entityProperties.find(e => e.typeId === this.entity.typeId);
         const effectDuration = 7;
 
         if (!this.entity.getComponent("minecraft:is_baby") && entityProperty?.weight)
@@ -100,7 +100,7 @@ class EntityComponentManager {
         }
     }
 
-    blockDimensionCheck() {
+    blockCheck() {
         if (this.entity.location.y > 319 || this.entity.location.y < -63) return;
 
         const entityBlockLocs = [
@@ -116,7 +116,7 @@ class EntityComponentManager {
 
         for (const entityBlockLoc of entityBlockLocs) {
             const block = this.player.dimension.getBlock(entityBlockLoc);
-            if (!block || !block.isValid) return;
+            if (!block || !block.isValid) continue;
 
             if (this.entity.typeId === "carry_throw:block" && (block.typeId === "minecraft:portal" || block.typeId === "minecraft:end_portal")) {
                 managePlayerData({ Player: this.player, carryDelete: true });
@@ -141,10 +141,8 @@ export function entityCarrying() {
         const gamemode = player.getGameMode();
 
         if (player.isSprinting || player.isEmoting || mainHand || offHand || gamemode === "Spectator" || !entity || !entity.isValid) {
-            if (entity && entity.typeId === "carry_throw:block")
-                placeBlock(player, entity);
-
-
+            if (entity && entity.typeId === "carry_throw:block") placeBlock(player, entity);
+                
             player.playSound(sounds.carry.mobDropped, { volume: 1 });
             managePlayerData({ Player: player, Target: entity, carryDelete: true });
             return;
@@ -175,7 +173,7 @@ export function entityCarrying() {
         manager.entityHealthShow();
         manager.suffocationBlock();
         manager.useEntityProperties();
-        manager.blockDimensionCheck();
+        manager.blockCheck();
     }
 }
 
@@ -240,11 +238,15 @@ export function takeEntity(player, target, e) {
         carryEntityData.set(player.id, { id: target.id, typeId: target.typeId, health: targetHealth });
 
         const manager = new UnlockAbilityManager(player);
+        
         manager.enderman();
 
         clearEntityRide(target);
         managePlayerData({ Player: player, Target: target });
-        system.run(() => player.playSound(sounds.carry.mobTake));
+        system.run(() => {
+            UseAbilityManager.way(player, target);
+            player.playSound(sounds.carry.mobTake)
+        });
         return;
     }
 
