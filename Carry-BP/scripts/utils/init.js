@@ -46,7 +46,7 @@ export function DiskToRAM({ Player, WorldLoadEvent }) {
         "breeze",
         "enderman",
         "creeper",
-        "snowGolem",
+        "snowgolem",
         "blaze",
         "warden",
         "potato",

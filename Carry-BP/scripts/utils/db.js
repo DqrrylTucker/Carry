@@ -151,7 +151,7 @@ export const texts = {
         breeze: "unlocked.breeze",
         enderman: "unlocked.enderman",
         creeper: "unlocked.creeper",
-        snowGolem: "unlocked.snowGolem",
+        snowgolem: "unlocked.snowGolem",
         blaze: "unlocked.blaze",
         warden: "unlocked.warden",
         potato: "unlocked.potato",

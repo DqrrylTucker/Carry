@@ -87,15 +87,15 @@ export class UnlockAbilityManager {
         system.run(() => this.unlockedAbilityMessage(texts.unlockedAbilities.creeper));
     }
 
-    snowGolem(damageSource, hurtEntity) {
-        if (this.data?.snowGolem) return;
+    snowgolem(damageSource, hurtEntity) {
+        if (this.data?.snowgolem) return;
 
         if (damageSource.cause !== "freezing" || carryEntityData.get(hurtEntity.id)?.typeId !== "minecraft:snow_golem") return;
         this.data.snowGolem = true;
         abilityData.set(this.player.id, this.data);
-        this.player.setDynamicProperty("snowGolem", true);
+        this.player.setDynamicProperty("snowgolem", true);
 
-        system.run(() => this.unlockedAbilityMessage(texts.unlockedAbilities.snowGolem));
+        system.run(() => this.unlockedAbilityMessage(texts.unlockedAbilities.snowgolem));
     }
 
     blaze(damageSource) {
@@ -195,7 +195,7 @@ export class UseAbilityManager {
                         break;
 
                     case 4:
-                        if (this.ab?.snowGolem) this.snowGolem();
+                        if (this.ab?.snowgolem) this.snowgolem();
                         break;
 
                     case 5:
@@ -311,7 +311,7 @@ export class UseAbilityManager {
         });
     }
 
-    snowGolem() {
+    snowgolem() {
         if (!this.target.isValid) return;
 
         this.target.dimension.spawnParticle("minecraft:cauldron_explosion_emitter", this.target.location);
@@ -424,7 +424,6 @@ export class UseAbilityManager {
     static way(player, target) {
         if (abilityData.get(player.id)?.abilityPage !== 8 || target.typeId === "carry_throw:block" || target.typeId === "minecraft:player") return;
         const random = Math.floor(Math.random() * entityProperties.length);
-
         const typeId = entityProperties[random].typeId;
 
         if (typeId === "minecraft:player" || typeId === target.typeId) {
@@ -468,11 +467,10 @@ export function abilityBar(player, e) {
             case 8: selectedAbility = "Way"; color = "§v"; break;
         }
 
-        const merge = selectedAbility.replaceAll(" ", "");
-        const ability = merge.toLowerCase();
+        const property = selectedAbility.replaceAll(" ", "").toLowerCase();
 
-        ability === "normal" ? player.sendMessage(">> Normal") :
-            ab[ability] ?
+        property === "normal" ? player.sendMessage(">> Normal") :
+            ab[property] ?
                 player.sendMessage(
                     {
                         rawtext: [
@@ -487,7 +485,7 @@ export function abilityBar(player, e) {
                             { text: color ?? "" },
                             { text: selectedAbility },
                             { text: " §r--> §c" },
-                            { translate: texts.howToUnlockAbilities[ability] }]
+                            { translate: texts.howToUnlockAbilities[property] }]
                     });
     });
 

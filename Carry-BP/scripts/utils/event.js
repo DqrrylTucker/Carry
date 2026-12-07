@@ -19,9 +19,7 @@ world.beforeEvents.playerLeave.subscribe(e => {
 
     if (carryEntityData.has(player.id)) {
         const entity = world.getEntity(carryEntityData.get(player.id).id);
-        system.run(() => {
-            if (entity) placeBlock(player, entity);
-        });
+        system.run(() => { if (entity) placeBlock(player, entity); });
     }
 
     blockData.delete(player.id);
@@ -58,7 +56,7 @@ world.afterEvents.entityHurt.subscribe(e => {
 
     const manager = new UnlockAbilityManager(hurtEntity);
     manager.ghast(damageSource, hurtEntity);
-    manager.snowGolem(damageSource, hurtEntity);
+    manager.snowgolem(damageSource, hurtEntity);
     manager.blaze(damageSource);
     manager.warden(damageSource);
 
