@@ -133,7 +133,7 @@ export function entityCarrying() {
         const player = world.getEntity(playerId);
         const entity = world.getEntity(entityId.id);
 
-        player.addEffect("weakness", 7, { amplifier: 255, showParticles: false });
+        player.addEffect("weakness", 7, { amplifier: 255, showParticles: false }); // Oyuncu taşıdığı mob'a hasar vermesin
 
         const mainHand = player.getComponent(EntityComponentTypes.Inventory).container.getItem(player.selectedSlotIndex);
         const offHand = player.getComponent(EntityComponentTypes.Equippable)?.getEquipment(EquipmentSlot.Offhand);
@@ -158,7 +158,7 @@ export function entityCarrying() {
             x: headPos.x + viewDir.x * 5,
             y: headPos.y + viewDir.y * 5,
             z: headPos.z + viewDir.z * 5
-        };
+        }; // Taşınan, taşıyıcının baktığı yöne baksın
 
         const targetLoc = {
             x: playerLoc.x + (viewDir.x * distance),
@@ -169,10 +169,10 @@ export function entityCarrying() {
         entity.teleport(targetLoc, { facingLocation: targetFacingLocation });
 
         const manager = new EntityComponentManager(player, entity);
-        manager.entityHealthShow();
-        manager.suffocationBlock();
-        manager.useEntityProperties();
-        manager.disableDimensionChange();
+        manager.entityHealthShow(); // Taşınan mob'un canını göster
+        manager.suffocationBlock(); // Blok içine sıkışmasını engellemek için
+        manager.useEntityProperties(); // Mob'un özelliklerini kullanma (ağırlık, dondurma efektleri vb.)
+        manager.disableDimensionChange(); // Taşınan bloğun boyut değiştirmesini engelleme
     }
 }
 
@@ -198,7 +198,7 @@ export function powerCount({ Player, EventCancel } = {}) {
             data.power = data.power + 1;
         }
 
-        if (data.power === 0) continue;
+        if (data.power === 0) continue; // Güç 0 olduğunda sürekli eğilince playsound'u çıkarmasını engelleme
 
         if (player.isSneaking) {
             data.power = null;
@@ -216,12 +216,12 @@ export function takeEntity(player, target, e) {
     const excludeTypes = excludeEntities.slice(9);
 
     if (
-        carryEntityData.get(target.id)?.id === player.id || // Eğer target zaten oyuncuyu taşıyorsa
-        world.getAllPlayers().find(p => carryEntityData.get(p.id)?.id === target.id) ||  // Bir oyuncu taşıyor veya
-        excludeTypes.includes(target.typeId) || // Geçersiz listesinde veya
-        player.isGliding || player.isEmoting || !player.isSneaking || // Gliding yapıyor, emoji kullanıyor veya eğilmiyorsa
-        riderData.has(target.id) && target.typeId === "minecraft:player" // riderData'ya sahip ve oyuncu ise
-    ) return; // Bunlardan biri sağlanıyorsa geri dön
+        carryEntityData.get(target.id)?.id === player.id ||
+        world.getAllPlayers().find(p => carryEntityData.get(p.id)?.id === target.id) ||
+        excludeTypes.includes(target.typeId) ||
+        player.isGliding || player.isEmoting || !player.isSneaking ||
+        riderData.has(target.id) && target.typeId === "minecraft:player"
+    ) return;
 
     e.cancel = true;
 
@@ -234,7 +234,6 @@ export function takeEntity(player, target, e) {
         carryEntityData.set(player.id, { id: target.id, typeId: target.typeId, health: targetHealth });
 
         const manager = new UnlockAbilityManager(player);
-
         manager.enderman();
 
         clearEntityRide(target);
@@ -271,13 +270,12 @@ export function pushEntity(player, target, e) {
         Unlockmanager.breeze();
         UseManager.loop();
 
-        if (target.typeId !== "minecraft:player")
-            target.applyImpulse(pushEntityLoc);
-        else
+        target.typeId === "minecraft:player" ?
             system.runTimeout(() => {
                 if (target && target.isValid)
                     target.applyImpulse(pushEntityLoc)
-            }, 3); // milisaniye bekletiyorum çünkü teleport çakışması oluyor
+            }, 3) // milisaniye bekletiyorum çünkü teleport çakışması oluyor
+            : target.applyImpulse(pushEntityLoc);
 
         player.playSound(sounds.carry.mobPush);
         return;

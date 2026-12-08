@@ -6,7 +6,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { world, system, StructureSaveMode, TickingAreaManager, EntityComponentTypes } from "@minecraft/server";
+import { world, system, StructureSaveMode, EntityComponentTypes } from "@minecraft/server";
 import { carryEntityData } from "../entity/carry";
 import { managePlayerData } from "../player/dataManager";
 import { excludeEntities, horizontalDoubleBlocks, verticalDoubleBlocks } from "../utils/db";
@@ -15,7 +15,7 @@ export const blockData = new Map();
 
 export function saveBlock(player, block, e) {
     if (carryEntityData.has(player.id) ||
-        player.isGliding || player.isEmoting || !player.isSneaking // Gliding yapıyor, emoji kullanıyor veya eğilmiyorsa
+        player.isGliding || player.isEmoting || !player.isSneaking
     ) return;
 
     const identifier = "blockId:" + player.id;
@@ -24,6 +24,8 @@ export function saveBlock(player, block, e) {
     system.run(() => {
         if (world.structureManager.get(identifier)) return; // zaten kayıtlı varsa geri dön
         const entityBlock = player.dimension.spawnEntity("carry_throw:block", player.location);
+
+        // Eklemediğim blok dokuları olduğu için try-catch
         try { entityBlock.triggerEvent(block.typeId.split(":")[1]); } catch { }
 
         carryEntityData.set(player.id, { id: entityBlock.id, typeId: entityBlock.typeId });
@@ -46,7 +48,7 @@ export function saveBlock(player, block, e) {
 
         const container = block.getComponent(EntityComponentTypes.Inventory)?.container;
 
-        if (container)
+        if (container) // Depolayıcı bloklar eşyaları yere düşürmesi diye boşaltma
             for (let i = 0; i < container.size; i++)
                 container.setItem(i, undefined);
 
@@ -58,7 +60,9 @@ export function saveBlock(player, block, e) {
 function saveHorizontalBlock(player, block, identifier) {
     if (block.typeId === "minecraft:bed" || block.typeId === "minecraft:straw_bed") {
         const perm = block.permutation;
-        const isHead = perm.getState("head_piece_bit");
+        const isHead = perm.getState("head_piece_bit"); // Yatağın yastık kısmını al
+
+        // Soldaki state'ti boş ise sağdakine geç
         const direction = perm.getState("minecraft:cardinal_direction") ?? perm.getState("direction");
 
         const dirOffsets = {
@@ -76,39 +80,24 @@ function saveHorizontalBlock(player, block, identifier) {
         };
 
         const offset = dirOffsets[direction];
-        const multiplier = isHead ? -1 : 1;
+        const multiplier = isHead ? -1 : 1; // Yastık kısmı ise -1 ayak kısmı ise 1
 
         const sideLoc = {
             x: block.location.x + (offset.x * multiplier),
             y: block.location.y,
             z: block.location.z + (offset.z * multiplier)
-        };
+        }; // Diğer yatağın yönünü bul
 
         const sideBlock = player.dimension.getBlock(sideLoc);
         const sideDirection = sideBlock.permutation.getState("minecraft:cardinal_direction") ?? sideBlock.permutation.getState("direction");
 
         if (block.typeId === sideBlock.typeId && sideDirection === direction) {
-            const from = {
-                x: Math.min(block.location.x, sideLoc.x),
-                y: block.location.y,
-                z: Math.min(block.location.z, sideLoc.z)
-            };
-            const to = {
-                x: Math.max(block.location.x, sideLoc.x),
-                y: block.location.y,
-                z: Math.max(block.location.z, sideLoc.z)
-            };
-
             world.structureManager.createFromWorld(
                 identifier,
                 player.dimension,
-                from,
-                to,
-                {
-                    saveMode: StructureSaveMode.World,
-                    includeBlocks: true,
-                    includeEntities: false
-                }
+                { x: Math.min(block.location.x, sideLoc.x), y: block.location.y, z: Math.min(block.location.z, sideLoc.z) },
+                { x: Math.max(block.location.x, sideLoc.x), y: block.location.y, z: Math.max(block.location.z, sideLoc.z) },
+                { saveMode: StructureSaveMode.World, includeBlocks: true, includeEntities: false }
             );
         }
         return;
@@ -164,14 +153,8 @@ function saveVerticalBlock(player, block, identifier) {
 
     world.structureManager.createFromWorld(
         identifier,
-        player.dimension,
-        block.location,
-        otherLoc,
-        {
-            saveMode: StructureSaveMode.World,
-            includeBlocks: true,
-            includeEntities: false
-        }
+        player.dimension, block.location, otherLoc,
+        { saveMode: StructureSaveMode.World, includeBlocks: true, includeEntities: false }
     );
 
     if (isUpper) { // Eşya düşürme ihtimaline karşı
@@ -193,7 +176,7 @@ export function placeBlock(player, target) {
         return;
     }
 
-    let entityBlockDuration = 0;
+    let duration = 0;
     const tolerance = 7;
     system.run(() => target.triggerEvent("blockSize:big"));
 
@@ -218,7 +201,9 @@ export function placeBlock(player, target) {
 
         block.dimension.runCommand(`setblock ${block.x} ${block.y} ${block.z} air destroy`); // Güvenli bir şekilde kırıyorum
 
-        if (entityBlockDuration >= tolerance) {
+        
+        if (duration >= tolerance) { 
+            // Tolerans kullanarak blok katı bir bloğun üstünde ise bloğu koyduktan sonra verileri temizle
             try {
                 world.structureManager.place(
                     identifier,
@@ -230,6 +215,6 @@ export function placeBlock(player, target) {
             }
             catch { }
         }
-        else entityBlockDuration++;
+        else duration++;
     });
 }

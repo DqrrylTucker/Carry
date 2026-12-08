@@ -11,13 +11,13 @@ import { carryEntityData } from "../entity/carry";
 import { abilityData } from "./ability";
 
 export function managePlayerData({ Player, Target, PlayerLeave, carryDelete }) {
-    if (PlayerLeave) { // Eğer oyuncu çıkıyorsa verileri temizle
+    if (PlayerLeave) {
         carryEntityData.delete(Player.id);
         abilityData.delete(Player.id);
         return;
     }
 
-    if (carryDelete) carryEntityData.delete(Player.id); // Değilse 
+    if (carryDelete) carryEntityData.delete(Player.id);
 
     system.run(() => {
         if (carryEntityData.has(Player.id)) {
@@ -37,7 +37,7 @@ export function managePlayerData({ Player, Target, PlayerLeave, carryDelete }) {
     });
 }
 
-export function playerAnimation() { // Her 5 saniye animasyonu kontrol et
+export function playerAnimation() {
     if (carryEntityData.size === 0) return;
 
     for (const [playerId] of carryEntityData) {

@@ -37,7 +37,7 @@ world.afterEvents.playerSpawn.subscribe(e => {
         for (const entity of player.dimension.getEntities().filter(e => e.typeId === "carry_throw:block"))
             placeBlock(player, entity);
 
-        return; // Oyuncu ilk kez dünyaya girdiğinde işlemleri yap
+        return; 
     }
 
     managePlayerData({ Player: player });
@@ -46,13 +46,13 @@ world.afterEvents.playerSpawn.subscribe(e => {
 world.afterEvents.entityHurt.subscribe(e => {
     const { damageSource, hurtEntity } = e;
 
-    clearEntityRide(hurtEntity); // Ride verisini temizle
+    clearEntityRide(hurtEntity);
     clearEntityCarrier(hurtEntity);
 
-    const rider = world.getAllPlayers().find(r => carryEntityData.get(r.id)?.id === hurtEntity.id); // rider'ın veri id === Hasar yiyen canlı id
-    if (rider) managePlayerData({ Player: rider, Target: hurtEntity, carryDelete: true }); // Eğer bulduysa sil
+    const rider = world.getAllPlayers().find(r => carryEntityData.get(r.id)?.id === hurtEntity.id); 
+    if (rider) managePlayerData({ Player: rider, Target: hurtEntity, carryDelete: true });
 
-    if (hurtEntity.typeId !== "minecraft:player") return; // Hasar yiyen tipi player mı?
+    if (hurtEntity.typeId !== "minecraft:player") return;
 
     const manager = new UnlockAbilityManager(hurtEntity);
     manager.ghast(damageSource, hurtEntity);
@@ -64,7 +64,7 @@ world.afterEvents.entityHurt.subscribe(e => {
         const target = world.getEntity(carryEntityData.get(hurtEntity.id)?.id);
         placeBlock(hurtEntity, target);
 
-        const carried = world.getAllPlayers().find(c => carryEntityData.get(hurtEntity.id)?.id === c.id); //  Hasar yiyen canlının veri id === carried id
+        const carried = world.getAllPlayers().find(c => carryEntityData.get(hurtEntity.id)?.id === c.id);
         managePlayerData({ Player: hurtEntity, Target: carried, carryDelete: true });
     }
 });
@@ -72,13 +72,13 @@ world.afterEvents.entityHurt.subscribe(e => {
 world.beforeEvents.playerInteractWithEntity.subscribe(e => {
     const { player, target } = e;
 
-    if (carryEntityData.get(player.id)?.id === target.id) { // carryEntityData verisindeki id ile target id mi?
+    if (carryEntityData.get(player.id)?.id === target.id) {
         abilityBar(player, e);
         powerCount({ Player: player, EventCancel: e });
         return;
     }
 
-    if (target.typeId === "minecraft:player") addEntityRide({ Player: player, Target: target }); // Oyuncu ise yap
+    if (target.typeId === "minecraft:player") addEntityRide({ Player: player, Target: target });
     takeEntity(player, target, e);
 });
 
@@ -118,7 +118,7 @@ world.beforeEvents.entityRemove.subscribe(e => {
 
     if (removedEntity.typeId !== "carry_throw:block") return;
     const carriedBlock = world.getAllPlayers().find(p => blockData.get(p.id)?.id === removedEntity.id);
-    system.run(() => { // Eğer blok silindiyse structure'den veriyi sil
+    system.run(() => {
         if (!carriedBlock) return;
         world.structureManager.delete("blockId:" + carriedBlock.id);
         blockData.delete(carriedBlock.id);
@@ -144,6 +144,6 @@ world.afterEvents.playerSwingStart.subscribe(e => {
     const player = e.player;
 
     const target = player.getEntitiesFromViewDirection({ maxDistance: 1 }).find(t => carryEntityData.get(player.id)?.id === t.entity.id);
-    if (!target) return; // undefined dönme önlemi alıyorum
+    if (!target) return;
     pushEntity(player, target.entity, e);
 });

@@ -36,9 +36,9 @@ export class UnlockAbilityManager {
         if (this.data?.ghast) return;
 
         if (
-            damageSource.damagingProjectile?.typeId !== "minecraft:arrow" || // Ok değilse
-            damageSource.damagingEntity.id !== hurtEntity.id // Hasar veren ile hasar yiyen id'leri eşit değilse
-        ) return; // geri dön
+            damageSource.damagingProjectile?.typeId !== "minecraft:arrow" ||
+            damageSource.damagingEntity.id !== hurtEntity.id
+        ) return;
         this.data.ghast = true;
         abilityData.set(this.player.id, this.data);
 
@@ -155,7 +155,9 @@ export class UseAbilityManager {
         this.power = power;
 
         this.pushEntityLoc = pushEntityLoc;
-        this.entities = null;
+        this.entities = this.target.dimension.getEntities({
+            location: this.target.location, maxDistance: 1.70, excludeTypes: excludeEntities.slice(1)
+        }).filter(m => m.id !== this.target.id && m.id !== this.player.id);
     }
 
     loop() {
@@ -167,14 +169,8 @@ export class UseAbilityManager {
             }
 
             try {
-                const excludeTypes = excludeEntities.slice(1); // Oyuncu dışında diğer canlıları yok say
-
-                this.entities = this.target.dimension.getEntities({
-                    location: this.target.location, maxDistance: 1.70, excludeTypes: excludeTypes
-                }).filter(m => m.id !== this.target.id && m.id !== this.player.id);
-
-                switch (this.ab?.abilityPage) {
-                    default: // normal
+                switch (this.ab.abilityPage) {
+                    default:
                         this.normal(runIntervalId, runTimeOutId);
                         break;
 
@@ -227,7 +223,7 @@ export class UseAbilityManager {
 
             try {
                 switch (this.ab?.abilityPage) {
-                    case 0: // Boomerang
+                    case 0:
                         if (this.ab?.ghast) {
                             this.ghast(true);
                             await system.waitTicks(this.power);
@@ -291,21 +287,19 @@ export class UseAbilityManager {
         }
     }
 
-    async enderman() {
+    enderman() {
         this.player.teleport(this.target.location);
-        await system.waitTicks(3);
-        this.player.playSound("mob.endermen.portal", { pitch: 1.2 });
+        system.runTimeout(() => this.player.playSound("mob.endermen.portal", { pitch: 1.2 }), 3);
     }
 
     creeper() {
         if (!this.target.isValid) return;
 
-        const explodeLoc = this.target.location;
         this.player.addEffect("resistance", 20, { amplifier: 255, showParticles: false });
 
         if (this.target.typeId !== "minecraft:player") this.target.remove();
 
-        this.player.dimension.createExplosion(explodeLoc, 1, {
+        this.player.dimension.createExplosion(this.target.location, 1, {
             causesFire: false,
             breaksBlocks: true,
         });
@@ -408,7 +402,7 @@ export class UseAbilityManager {
 
         for (const [potatoId] of this.targetData) {
             const potato = world.getEntity(potatoId);
-            if (potato) potato.remove(); // patatesleri kaldırıyorum lag yaratabilir
+            if (potato) potato.remove();
         }
 
         const distance = 1;
@@ -433,10 +427,9 @@ export class UseAbilityManager {
 
         const spawnEntity = player.dimension.spawnEntity(typeId, player.location);
         const entityHealth = spawnEntity.getComponent(EntityComponentTypes.Health)?.currentValue.toFixed(1);
+        carryEntityData.set(player.id, { id: spawnEntity.id, typeId: spawnEntity.typeId, health: entityHealth });
 
         target.remove();
-        if (spawnEntity)
-            carryEntityData.set(player.id, { id: spawnEntity.id, typeId: spawnEntity.typeId, health: entityHealth });
     }
 }
 

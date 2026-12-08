@@ -35,7 +35,7 @@ export function addonTutorial(player) {
 
 export function DiskToRAM({ Player, WorldLoadEvent }) {
     if (WorldLoadEvent) {
-        const findCarrier = world.getAllPlayers().find(p => Player.getDynamicProperty("ride") === p.id);
+        const findCarrier = world.getAllPlayers().find(p => Player.getDynamicProperty("rode") === p.id);
         if (findCarrier) riderData.set(Player.id, { id: findCarrier.id, level: 1 });
     }
 
