@@ -155,9 +155,7 @@ export class UseAbilityManager {
         this.power = power;
 
         this.pushEntityLoc = pushEntityLoc;
-        this.entities = this.target.dimension.getEntities({
-            location: this.target.location, maxDistance: 1.70, excludeTypes: excludeEntities.slice(1)
-        }).filter(m => m.id !== this.target.id && m.id !== this.player.id);
+        this.entities = null;
     }
 
     starter() {
@@ -201,6 +199,10 @@ export class UseAbilityManager {
                 system.clearRun(runTimeOutId);
                 return;
             }
+
+            this.entities = this.target.dimension.getEntities({
+                location: this.target.location, maxDistance: 1.70, excludeTypes: excludeEntities.slice(1)
+            }).filter(m => m.id !== this.target.id && m.id !== this.player.id);
 
             try {
                 switch (this.ab.abilityPage) {
@@ -246,7 +248,7 @@ export class UseAbilityManager {
     }
 
     ghast(returnBom = null) {
-        if (!this.target.isValid) return;
+        if (!this.target || !this.target.isValid) return;
 
         if (returnBom) {
             this.target.applyImpulse({ x: -this.pushEntityLoc.x, y: 0.50, z: -this.pushEntityLoc.z });
@@ -262,7 +264,7 @@ export class UseAbilityManager {
     }
 
     breeze(startRun, endRun) {
-        if (!this.target.isValid) return;
+        if (!this.target || !this.target.isValid) return;
 
         for (const mob of this.entities) {
             mob.applyImpulse({ x: this.viewDirection.x, y: this.power - 2, z: this.viewDirection.z + 2 });
@@ -282,20 +284,22 @@ export class UseAbilityManager {
     }
 
     creeper() {
-        if (!this.target.isValid) return;
+        if (!this.target || !this.target.isValid) return;
+
+        const targetLoc = this.target.location;
 
         this.player.addEffect("resistance", 20, { amplifier: 255, showParticles: false });
 
         if (this.target.typeId !== "minecraft:player") this.target.remove();
 
-        this.player.dimension.createExplosion(this.target.location, 1, {
+        this.player.dimension.createExplosion(targetLoc, 1, {
             causesFire: false,
             breaksBlocks: true,
         });
     }
 
     snowgolem() {
-        if (!this.target.isValid) return;
+        if (!this.target || !this.target.isValid) return;
 
         this.target.dimension.spawnParticle("minecraft:cauldron_explosion_emitter", this.target.location);
         this.target.addEffect("fire_resistance", 20, { amplifier: 255, showParticles: false });
@@ -324,7 +328,7 @@ export class UseAbilityManager {
     }
 
     blaze() {
-        if (!this.target.isValid) return;
+        if (!this.target || !this.target.isValid) return;
 
         this.target.addEffect("fire_resistance", 500, { amplifier: 255, showParticles: false });
 
@@ -346,10 +350,10 @@ export class UseAbilityManager {
         for (const entity of this.entities) entity.setOnFire(5);
     }
 
-    warden(destroyed = null) {
-        if (!this.target.isValid) return;
+    warden(destroying = null) {
+        if (!this.target || !this.target.isValid) return;
 
-        if (destroyed) {
+        if (destroying) {
             const target = this.player.dimension.getEntities().find(t => this.targetData.get("destroying")?.id === t.id);
             if (!target) return;
 

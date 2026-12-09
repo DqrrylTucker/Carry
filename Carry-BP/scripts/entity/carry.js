@@ -140,7 +140,8 @@ export function entityCarrying() {
         const gamemode = player.getGameMode();
 
         if (player.isSprinting || player.isEmoting || mainHand || offHand || gamemode === "Spectator" || !entity || !entity.isValid) {
-            if (entity && entity.typeId === "carry_throw:block") placeBlock(player, entity);
+            if (entity && entity.typeId === "carry_throw:block")
+                placeBlock(player, entity);
 
             player.playSound(sounds.carry.mobDropped, { volume: 1 });
             managePlayerData({ Player: player, Target: entity, carryDelete: true });
@@ -216,8 +217,9 @@ export function takeEntity(player, target, e) {
     const excludeTypes = excludeEntities.slice(9);
 
     if (
-        carryEntityData.get(target.id)?.id === player.id ||
-        world.getAllPlayers().find(p => carryEntityData.get(p.id)?.id === target.id) ||
+        carryEntityData.has(player.id) ||
+        carryEntityData.get(player.id)?.id === target.id ||
+        world.getAllPlayers().some(p => carryEntityData.get(p.id)?.id === target.id) ||
         excludeTypes.includes(target.typeId) ||
         player.isGliding || player.isEmoting || !player.isSneaking ||
         riderData.has(target.id) && target.typeId === "minecraft:player"

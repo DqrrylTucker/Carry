@@ -171,10 +171,7 @@ export function placeBlock(player, target) {
 
     const identifier = "blockId:" + player.id;
 
-    if (!world.structureManager.get(identifier)) {
-        target.remove();
-        return;
-    }
+    if (!world.structureManager.get(identifier)) return;
 
     let duration = 0;
     const tolerance = 7;
@@ -201,8 +198,7 @@ export function placeBlock(player, target) {
 
         block.dimension.runCommand(`setblock ${block.x} ${block.y} ${block.z} air destroy`); // Güvenli bir şekilde kırıyorum
 
-        
-        if (duration >= tolerance) { 
+        if (duration >= tolerance) {
             // Tolerans kullanarak blok katı bir bloğun üstünde ise bloğu koyduktan sonra verileri temizle
             try {
                 world.structureManager.place(
@@ -213,7 +209,7 @@ export function placeBlock(player, target) {
                 world.structureManager.delete(identifier);
                 target.remove();
             }
-            catch { }
+            catch {  }
         }
         else duration++;
     });

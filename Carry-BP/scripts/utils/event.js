@@ -34,10 +34,10 @@ world.afterEvents.playerSpawn.subscribe(e => {
         DiskToRAM({ Player: player });
         addonTutorial(player);
 
-        for (const entity of player.dimension.getEntities().filter(e => e.typeId === "carry_throw:block"))
-            placeBlock(player, entity);
+        const entity = player.dimension.getEntities({ type: "carry_throw:block" }).find(e => blockData.get(player.id)?.id !== e.id);
+        if (entity) placeBlock(player, entity);
 
-        return; 
+        return;
     }
 
     managePlayerData({ Player: player });
@@ -49,7 +49,7 @@ world.afterEvents.entityHurt.subscribe(e => {
     clearEntityRide(hurtEntity);
     clearEntityCarrier(hurtEntity);
 
-    const rider = world.getAllPlayers().find(r => carryEntityData.get(r.id)?.id === hurtEntity.id); 
+    const rider = world.getAllPlayers().find(r => carryEntityData.get(r.id)?.id === hurtEntity.id);
     if (rider) managePlayerData({ Player: rider, Target: hurtEntity, carryDelete: true });
 
     if (hurtEntity.typeId !== "minecraft:player") return;
@@ -135,7 +135,7 @@ const worldLoad = world.afterEvents.worldLoad.subscribe(() => {
         DiskToRAM({ Player: player, WorldLoadEvent: true });
         managePlayerData({ Player: player });
 
-        for (const block of player.dimension.getEntities().filter(e => e.typeId === "carry_throw:block")) placeBlock(player, block);
+        for (const block of player.dimension.getEntities({ type: "carry_throw:block" })) placeBlock(player, block);
     }
     world.afterEvents.worldLoad.unsubscribe(worldLoad);
 });
