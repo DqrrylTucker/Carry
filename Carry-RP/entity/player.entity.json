@@ -42,7 +42,10 @@
           "variable.map_angle = math.clamp(1 - variable.player_x_rotation / 45.1, 0.0, 1.0);",
           "variable.item_use_normalized = query.main_hand_item_use_duration / query.main_hand_item_max_duration;",
           "variable.riding_y_offset = query.is_riding_any_entity_of_type('minecraft:minecart', 'minecraft:boat', 'minecraft:chest_boat', 'minecraft:strider') ? -3.0 : 0.0;",
-          "variable.melee_spear_equipped = query.equipped_item_any_tag('slot.weapon.mainhand', 'minecraft:is_spear');"
+          "variable.melee_spear_equipped = query.equipped_item_any_tag('slot.weapon.mainhand', 'minecraft:is_spear');",
+          "variable.mainhand_map_or_photo = query.get_equipped_item_name == 'map' || query.get_equipped_item_name == 'filled_map' || query.get_equipped_item_name == 'photo';",
+          "variable.offhand_map_or_photo = query.get_equipped_item_name('off_hand') == 'map' || query.get_equipped_item_name('off_hand') == 'filled_map' || query.get_equipped_item_name('off_hand') == 'photo';",
+          "variable.two_handed_map = (v.mainhand_map_or_photo && query.get_equipped_item_name('off_hand') == '') || (v.offhand_map_or_photo && query.get_equipped_item_name == '');"
         ],
         "animate": [
           "root"
@@ -134,10 +137,18 @@
         "carry": "animation.player.carry"
       },
       "render_controllers": [
-        { "controller.render.player.first_person_spectator": "variable.is_first_person && query.is_spectator" },
-        { "controller.render.player.third_person_spectator": "!variable.is_first_person && query.is_spectator" },
-        { "controller.render.player.first_person": "variable.is_first_person && !query.is_spectator" },
-        { "controller.render.player.third_person": "!variable.is_first_person && !query.is_spectator" }
+        {
+          "controller.render.player.first_person_spectator": "variable.is_first_person && query.is_spectator"
+        },
+        {
+          "controller.render.player.third_person_spectator": "!variable.is_first_person && query.is_spectator"
+        },
+        {
+          "controller.render.player.first_person": "variable.is_first_person && !query.is_spectator"
+        },
+        {
+          "controller.render.player.third_person": "!variable.is_first_person && !query.is_spectator"
+        }
       ],
       "enable_attachables": true
     }

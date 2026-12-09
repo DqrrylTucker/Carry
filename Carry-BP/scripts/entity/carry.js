@@ -239,7 +239,7 @@ export function takeEntity(player, target, e) {
         clearEntityRide(target);
         managePlayerData({ Player: player, Target: target });
         system.run(() => {
-            UseAbilityManager.way(player, target);
+            UseAbilityManager.phantom(player, target);
             player.playSound(sounds.carry.mobTake)
         });
         return;
@@ -268,7 +268,7 @@ export function pushEntity(player, target, e) {
         const UseManager = new UseAbilityManager(player, viewDirection, power, target, pushEntityLoc);
 
         Unlockmanager.breeze();
-        UseManager.loop();
+        UseManager.starter();
 
         target.typeId === "minecraft:player" ?
             system.runTimeout(() => {

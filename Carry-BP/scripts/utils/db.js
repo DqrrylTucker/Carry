@@ -155,7 +155,7 @@ export const texts = {
         blaze: "unlocked.blaze",
         warden: "unlocked.warden",
         potato: "unlocked.potato",
-        way: "unlocked.way"
+        phantom: "unlocked.phantom"
     },
 
     howToUnlockAbilities: {
@@ -167,7 +167,7 @@ export const texts = {
         blaze: "howToUnlock.blaze",
         warden: "howToUnlock.warden",
         potato: "howToUnlock.potato",
-        way: "howToUnlock.way"
+        phantom: "howToUnlock.phantom"
     }
 };
 
@@ -413,5 +413,6 @@ export const excludeBlocks = new Set([
     "minecraft:rail",
     "minecraft:activator_rail",
     "minecraft:detector_rail",
-    "minecraft:golden_rail"
+    "minecraft:golden_rail",
+    "minecraft:pink_petals"
 ]);

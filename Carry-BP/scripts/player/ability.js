@@ -33,7 +33,7 @@ export class UnlockAbilityManager {
     }
 
     ghast(damageSource, hurtEntity) {
-        if (this.data?.ghast) return;
+        if (this.data.ghast) return;
 
         if (
             damageSource.damagingProjectile?.typeId !== "minecraft:arrow" ||
@@ -47,7 +47,7 @@ export class UnlockAbilityManager {
     }
 
     breeze() {
-        if (this.data?.breeze) return;
+        if (this.data.breeze) return;
 
         const rot = this.player.getRotation();
         if (rot.x <= -45) {
@@ -66,7 +66,7 @@ export class UnlockAbilityManager {
     }
 
     enderman() {
-        if (this.data?.enderman) return;
+        if (this.data.enderman) return;
 
         if (this.carryEntityData.typeId !== "minecraft:enderman") return;
         this.data.enderman = true;
@@ -77,7 +77,7 @@ export class UnlockAbilityManager {
     }
 
     creeper(e) {
-        if (this.data?.creeper) return;
+        if (this.data.creeper) return;
         e.cancel = true;
 
         this.data.creeper = true;
@@ -88,10 +88,10 @@ export class UnlockAbilityManager {
     }
 
     snowgolem(damageSource, hurtEntity) {
-        if (this.data?.snowgolem) return;
+        if (this.data.snowgolem) return;
 
         if (damageSource.cause !== "freezing" || carryEntityData.get(hurtEntity.id)?.typeId !== "minecraft:snow_golem") return;
-        this.data.snowGolem = true;
+        this.data.snowgolem = true;
         abilityData.set(this.player.id, this.data);
         this.player.setDynamicProperty("snowgolem", true);
 
@@ -99,7 +99,7 @@ export class UnlockAbilityManager {
     }
 
     blaze(damageSource) {
-        if (this.data?.blaze) return;
+        if (this.data.blaze) return;
 
         if (damageSource.damagingEntity?.typeId !== "minecraft:blaze" || damageSource.cause !== "projectile") return;
         this.data.blaze = true;
@@ -110,7 +110,7 @@ export class UnlockAbilityManager {
     }
 
     warden(damageSource) {
-        if (this.data?.warden) return;
+        if (this.data.warden) return;
 
         if (damageSource.cause !== "drowning") return;
         this.data.warden = true;
@@ -121,7 +121,7 @@ export class UnlockAbilityManager {
     }
 
     potato(block) {
-        if (this.data?.potato) return;
+        if (this.data.potato) return;
 
         if (block.typeId !== "minecraft:potatoes") return;
         this.data.potato = true;
@@ -131,15 +131,15 @@ export class UnlockAbilityManager {
         system.run(() => this.unlockedAbilityMessage(texts.unlockedAbilities.potato));
     }
 
-    way(player) {
-        if (this.data?.way) return;
+    phantom(player) {
+        if (this.data.phantom) return;
 
         if (!player.isSleeping) return;
-        this.data.way = true;
+        this.data.phantom = true;
         abilityData.set(player.id, this.data);
-        player.setDynamicProperty("way", true);
+        player.setDynamicProperty("phantom", true);
 
-        system.run(() => this.unlockedAbilityMessage(texts.unlockedAbilities.way));
+        system.run(() => this.unlockedAbilityMessage(texts.unlockedAbilities.phantom));
     }
 }
 
@@ -160,7 +160,41 @@ export class UseAbilityManager {
         }).filter(m => m.id !== this.target.id && m.id !== this.player.id);
     }
 
-    loop() {
+    starter() {
+        const runTimeOutId = system.runTimeout(() => {
+            if (!this.target || !this.target.isValid) {
+                system.clearRun(runIntervalId);
+                return;
+            }
+
+            try {
+                switch (this.ab.abilityPage) {
+                    case 0:
+                        if (this.ab.ghast) this.ghast(true);
+                        break;
+
+                    case 2:
+                        if (this.ab.enderman) this.enderman();
+                        break;
+
+                    case 3:
+                        if (this.ab.creeper) this.creeper();
+                        break;
+
+                    case 6:
+                        if (this.ab.warden) this.warden(true);
+                        break;
+
+                    case 7:
+                        if (this.ab.potato) this.potato();
+                        break;
+                }
+            }
+            finally { system.clearRun(runIntervalId); }
+        }, this.power * 2);
+
+        //----------------------------------------------------------
+
         const runIntervalId = system.runInterval(() => {
             if (!this.target || !this.target.isValid) {
                 system.clearRun(runIntervalId);
@@ -170,40 +204,32 @@ export class UseAbilityManager {
 
             try {
                 switch (this.ab.abilityPage) {
-                    default:
+                    case undefined:
                         this.normal(runIntervalId, runTimeOutId);
                         break;
 
                     case 0:
-                        if (this.ab?.ghast) this.ghast();
+                        if (this.ab.ghast) this.ghast();
                         break;
 
                     case 1:
-                        if (this.ab?.breeze) this.breeze(runIntervalId, runTimeOutId);
-                        break;
-
-                    case 2:
-                        system.clearRun(runIntervalId);
-                        break;
-
-                    case 3:
-                        system.clearRun(runIntervalId);
+                        if (this.ab.breeze) this.breeze(runIntervalId, runTimeOutId);
                         break;
 
                     case 4:
-                        if (this.ab?.snowgolem) this.snowgolem();
+                        if (this.ab.snowgolem) this.snowgolem();
                         break;
 
                     case 5:
-                        if (this.ab?.blaze) this.blaze();
+                        if (this.ab.blaze) this.blaze();
                         break;
 
                     case 6:
-                        if (this.ab?.warden) this.warden();
+                        if (this.ab.warden) this.warden();
                         break;
 
                     case 7:
-                        if (this.ab?.potato) this.potato(true);
+                        if (this.ab.potato) this.potato(true);
                         break;
                 }
             }
@@ -212,43 +238,6 @@ export class UseAbilityManager {
                 system.clearRun(runTimeOutId);
             }
         });
-
-        //----------------------------------------------------------
-
-        const runTimeOutId = system.runTimeout(async () => {
-            if (!this.target || !this.target.isValid) {
-                system.clearRun(runIntervalId);
-                return;
-            }
-
-            try {
-                switch (this.ab?.abilityPage) {
-                    case 0:
-                        if (this.ab?.ghast) {
-                            this.ghast(true);
-                            await system.waitTicks(this.power);
-                        }
-                        break;
-
-                    case 2:
-                        if (this.ab?.enderman) this.enderman();
-                        break;
-
-                    case 3:
-                        if (this.ab?.creeper) this.creeper();
-                        break;
-
-                    case 6:
-                        if (this.ab?.warden) this.warden(true);
-                        break;
-
-                    case 7:
-                        if (this.ab?.potato) this.potato();
-                        break;
-                }
-            }
-            finally { system.clearRun(runIntervalId); }
-        }, this.power * 2);
     }
 
     normal(startRun, endRun) {
@@ -415,13 +404,13 @@ export class UseAbilityManager {
         );
     }
 
-    static way(player, target) {
+    static phantom(player, target) {
         if (abilityData.get(player.id)?.abilityPage !== 8 || target.typeId === "carry_throw:block" || target.typeId === "minecraft:player") return;
         const random = Math.floor(Math.random() * entityProperties.length);
         const typeId = entityProperties[random].typeId;
 
         if (typeId === "minecraft:player" || typeId === target.typeId) {
-            this.way(player, target);
+            this.phantom(player, target);
             return;
         }
 
@@ -457,7 +446,7 @@ export function abilityBar(player, e) {
             case 5: selectedAbility = "Blaze"; color = "§6"; break;
             case 6: selectedAbility = "Warden"; color = "§b"; break;
             case 7: selectedAbility = "Potato"; color = "§g"; break;
-            case 8: selectedAbility = "Way"; color = "§v"; break;
+            case 8: selectedAbility = "Phantom"; color = "§a"; break;
         }
 
         const property = selectedAbility.replaceAll(" ", "").toLowerCase();

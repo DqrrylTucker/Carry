@@ -106,7 +106,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(e => {
         saveBlock(player, block, e);
     }
 
-    system.run(() => manager.way(player));
+    system.run(() => manager.phantom(player));
     if (carryEntityData.has(player.id)) e.cancel = true;
 });
 

@@ -50,7 +50,7 @@ export function DiskToRAM({ Player, WorldLoadEvent }) {
         "blaze",
         "warden",
         "potato",
-        "way"
+        "phantom"
     ];
 
     for (const ability of abilities.filter(a => Player.getDynamicProperty(a))) ab[ability] = true;

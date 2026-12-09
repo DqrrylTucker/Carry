@@ -54,7 +54,7 @@ export function addEntityRide({ Player, Target, StartRun, EndRun }) {
 
         // Bir oyuncu bir oyuncuyla etkileşime geçtiğinde hem Map'e kaydet hem de dinamik özelliği kaydet
         riderData.set(Player.id, { id: Target.id, level: 1 });
-        Player.setDynamicProperty("rode", Target.id); 
+        Player.setDynamicProperty("rode", Target.id);
 
         system.run(() => {
             Player.onScreenDisplay.setActionBar({ rawtext: [{ translate: "rode.player" }] });
@@ -68,13 +68,7 @@ export function addEntityRide({ Player, Target, StartRun, EndRun }) {
     if (!Target || !Target.isValid) return;
 
     // Eğer Target bir şeye biniyorsa geri döndür çünkü çakışma sonucu uçabiliyor
-    if (Target.getComponent(EntityComponentTypes.Riding) || excludeEntities.includes(Target.typeId)) { 
-        if (StartRun && EndRun) {
-            system.clearRun(StartRun);
-            system.clearRun(EndRun);
-        }
-        return;
-    }
+    if (Target.getComponent(EntityComponentTypes.Riding) || excludeEntities.includes(Target.typeId)) return;
 
     const carrier = Target.dimension.getEntities({
         location: Target.location,
@@ -93,9 +87,9 @@ export function addEntityRide({ Player, Target, StartRun, EndRun }) {
 
     riderData.set(Target.id, { id: carrier.id, level: 1 }); // Target'a ekleme yap
 
-    if (!StartRun || !EndRun) return; 
+    if (!StartRun || !EndRun) return;
     // Gerek kalmadığı için temizle
-    system.clearRun(StartRun); 
+    system.clearRun(StartRun);
     system.clearRun(EndRun);
 }
 
@@ -127,12 +121,12 @@ export function clearEntityRide(entity) {
     const data = carrierData.get(carrier.id) ?? {};
     const currentCarriedLevel = data.carriedLevel - 1; // 1 eksilt böylece doğru sıralama yapsın
 
-    if (data.carriedLevel === riderData.get(entity.id).level) { 
+    if (data.carriedLevel === riderData.get(entity.id).level) {
         data.carriedLevel--; // Eğer üstten bir mob alınırsa sadece taşıyıcıdan eksilt sıra kaymasın
         riderData.delete(entity.id);
 
         // Eğer 1'den küçük ise artık taşıyıcı verisine gerek kalmadı
-        if (data.carriedLevel < 1) carrierData.delete(carrier.id); 
+        if (data.carriedLevel < 1) carrierData.delete(carrier.id);
         return;
     }
 
@@ -141,7 +135,7 @@ export function clearEntityRide(entity) {
         riderData.get(rider.id).level = data.carriedLevel; // Taşıyıcıdan eksilttiğimiz veriyi binicilerin level'i ile eşitle böylece doğru sıralasın
     }
     data.carriedLevel = currentCarriedLevel; // For içinde Entity'i dahil etmediğimiz için eksiltiğimiz değeri eşitle
-    riderData.delete(entity.id); 
+    riderData.delete(entity.id);
 }
 
 export function clearEntityCarrier(entity) {
