@@ -49,7 +49,20 @@
       "quartz_ore": { "minecraft:variant": { "value": 42 } },
       "ancient_debris": { "minecraft:variant": { "value": 43 } },
       "bad": { "minecraft:variant": { "value": 44 } },
-      "stonecutter_block": { "minecraft:variant": { "value": 45 } }
+      "stonecutter_block": { "minecraft:variant": { "value": 45 } },
+      "oak_leaves": { "minecraft:variant": { "value": 46 } },
+      "birch_leaves": { "minecraft:variant": { "value": 47 } },
+      "jungle_leaves": { "minecraft:variant": { "value": 48 } },
+      "spruce_leaves": { "minecraft:variant": { "value": 49 } },
+      "mangrove_leaves": { "minecraft:variant": { "value": 50 } },
+      "acacia_leaves": { "minecraft:variant": { "value": 51 } },
+      "pale_oak_leaves": { "minecraft:variant": { "value": 52 } },
+      "azalea_leaves": { "minecraft:variant": { "value": 53 } },
+      "azalea_leaves_flowered": { "minecraft:variant": { "value": 54 } },
+      "red_poplar_leaves": { "minecraft:variant": { "value": 55 } },
+      "pumpkin": { "minecraft:variant": { "value": 56 } },
+      "carved_pumpkin": { "minecraft:variant": { "value": 57 } },
+      "lit_pumpkin": { "minecraft:variant": { "value": 58 } }
     },
     "components": {
       "minecraft:dimension_bound": {},
@@ -111,7 +124,20 @@
       "quartz_ore": { "remove": { "remove_all": true }, "add": { "component_groups": [ "quartz_ore" ] } },
       "ancient_debris": { "remove": { "remove_all": true }, "add": { "component_groups": [ "ancient_debris" ] } },
       "bed": { "remove": { "remove_all": true }, "add": { "component_groups": [ "bad" ] } },
-      "stonecutter_block": { "remove": { "remove_all": true }, "add": { "component_groups": [ "stonecutter_block" ] } }
+      "stonecutter_block": { "remove": { "remove_all": true }, "add": { "component_groups": [ "stonecutter_block" ] } },
+      "oak_leaves": { "remove": { "remove_all": true }, "add": { "component_groups": [ "oak_leaves" ] } },
+      "birch_leaves": { "remove": { "remove_all": true }, "add": { "component_groups": [ "birch_leaves" ] } },
+      "jungle_leaves": { "remove": { "remove_all": true }, "add": { "component_groups": [ "jungle_leaves" ] } },
+      "spruce_leaves": { "remove": { "remove_all": true }, "add": { "component_groups": [ "spruce_leaves" ] } },
+      "mangrove_leaves": { "remove": { "remove_all": true }, "add": { "component_groups": [ "mangrove_leaves" ] } },
+      "acacia_leaves": { "remove": { "remove_all": true }, "add": { "component_groups": [ "acacia_leaves" ] } },
+      "pale_oak_leaves": { "remove": { "remove_all": true }, "add": { "component_groups": [ "pale_oak_leaves" ] } },
+      "azalea_leaves": { "remove": { "remove_all": true }, "add": { "component_groups": [ "azalea_leaves" ] } },
+      "azalea_leaves_flowered": { "remove": { "remove_all": true }, "add": { "component_groups": [ "azalea_leaves_flowered" ] } },
+      "red_poplar_leaves": { "remove": { "remove_all": true }, "add": { "component_groups": [ "red_poplar_leaves" ] } },
+      "pumpkin": { "remove": { "remove_all": true }, "add": { "component_groups": [ "pumpkin" ] } },
+      "carved_pumpkin": { "remove": { "remove_all": true }, "add": { "component_groups": [ "carved_pumpkin" ] } },
+      "lit_pumpkin": { "remove": { "remove_all": true }, "add": { "component_groups": [ "lit_pumpkin" ] } }
     }
   }
 }

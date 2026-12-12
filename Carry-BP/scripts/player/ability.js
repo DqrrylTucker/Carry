@@ -184,7 +184,7 @@ export class UseAbilityManager {
                         break;
 
                     case 7:
-                        if (this.ab.potato) this.potato();
+                        if (this.ab.potato) this.potato(true);
                         break;
                 }
             }
@@ -231,7 +231,7 @@ export class UseAbilityManager {
                         break;
 
                     case 7:
-                        if (this.ab.potato) this.potato(true);
+                        if (this.ab.potato) this.potato();
                         break;
                 }
             }
@@ -382,30 +382,22 @@ export class UseAbilityManager {
             }
     }
 
-    potato(effect = null) {
-        if (effect) {
-            const potato = new ItemStack("minecraft:potato", 1);
+    potato(destroying = null) {
+        if (destroying) {
+            if (this.target.location.y > 319 || this.target.location.y < -63) return;
+            
+            const distance = 1;
 
-            const entity = this.target.dimension.spawnItem(potato, this.target.location);
-            this.targetData.set(entity.id, true);
-            return;
-        }
-
-        if (this.target.location.y > 319 || this.target.location.y < -63) return;
-
-        for (const [potatoId] of this.targetData) {
-            const potato = world.getEntity(potatoId);
-            if (potato) potato.remove();
-        }
-
-        const distance = 1;
-
-        this.target.runCommand(
-            `fill 
+            this.target.runCommand(
+                `fill 
             ${this.target.location.x + distance} ${this.target.location.y + distance} ${this.target.location.z + distance} 
             ${this.target.location.x - distance} ${this.target.location.y - distance} ${this.target.location.z - distance} 
             air destroy`
-        );
+            );
+            return;
+        }
+
+       this.target.dimension.spawnParticle("minecraft:falling_dust_sand_particle", this.target.location);
     }
 
     static phantom(player, target) {

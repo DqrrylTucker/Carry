@@ -51,7 +51,20 @@
         "quartz_ore": "textures/entity/blocks/quartz_ore",
         "ancient_debris": "textures/entity/blocks/ancient_debris",
         "bad": "textures/entity/blocks/bad",
-        "stonecutter_block": "textures/entity/blocks/stonecutter_block"
+        "stonecutter_block": "textures/entity/blocks/stonecutter_block",
+        "oak_leaves": "textures/entity/blocks/oak_leaves",
+        "birch_leaves": "textures/entity/blocks/birch_leaves",
+        "jungle_leaves": "textures/entity/blocks/jungle_leaves",
+        "spruce_leaves": "textures/entity/blocks/spruce_leaves",
+        "mangrove_leaves": "textures/entity/blocks/mangrove_leaves",
+        "acacia_leaves": "textures/entity/blocks/acacia_leaves",
+        "pale_oak_leaves": "textures/entity/blocks/pale_oak_leaves",
+        "azalea_leaves": "textures/entity/blocks/azalea_leaves",
+        "azalea_leaves_flowered": "textures/entity/blocks/azalea_leaves_flowered",
+        "red_poplar_leaves": "textures/entity/blocks/red_poplar_leaves",
+        "pumpkin": "textures/entity/blocks/pumpkin",
+        "carved_pumpkin": "textures/entity/blocks/carved_pumpkin",
+        "lit_pumpkin": "textures/entity/blocks/lit_pumpkin"
       },
       "geometry": {
         "default": "geometry.block",

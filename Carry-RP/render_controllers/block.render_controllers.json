@@ -50,7 +50,20 @@
             "Geometry.default",
             "Geometry.default",
             "Geometry.bad",
-            "Geometry.stonecutter_block"
+            "Geometry.stonecutter_block",
+            "Geometry.default",
+            "Geometry.default",
+            "Geometry.default",
+            "Geometry.default",
+            "Geometry.default",
+            "Geometry.default",
+            "Geometry.default",
+            "Geometry.default",
+            "Geometry.default",
+            "Geometry.default",
+            "Geometry.default",
+            "Geometry.default",
+            "Geometry.default"
           ]
         },
         "textures": {
@@ -100,7 +113,20 @@
             "Texture.quartz_ore",
             "Texture.ancient_debris",
             "Texture.bad",
-            "Texture.stonecutter_block"
+            "Texture.stonecutter_block",
+            "Texture.oak_leaves",
+            "Texture.birch_leaves",
+            "Texture.jungle_leaves",
+            "Texture.spruce_leaves",
+            "Texture.mangrove_leaves",
+            "Texture.acacia_leaves",
+            "Texture.pale_oak_leaves",
+            "Texture.azalea_leaves",
+            "Texture.azalea_leaves_flowered",
+            "Texture.red_poplar_leaves",
+            "Texture.pumpkin",
+            "Texture.carved_pumpkin",
+            "Texture.lit_pumpkin"
           ]
         }
       },
