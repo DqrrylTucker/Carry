@@ -4,20 +4,20 @@
     "name": "Carry & Throw! BP",
     "description": "Carrying and Throwing Blocks and Entities!",
     "uuid": "a24b9c8d-713e-4d5a-8b6c-fe92a10b34ef",
-    "version": [ 1, 6, 11 ],
+    "version": [ 1, 6, 12 ],
     "min_engine_version": [1, 26, 40 ]
   },
   "modules": [
     {
       "type": "data",
       "uuid": "310fed62-cf98-4d7f-890e-14390c9b4095",
-      "version": [ 1, 6, 11 ]
+      "version": [ 1, 6, 12 ]
     },
     {
       "type": "script",
       "language": "javascript",
       "uuid": "5c6d7e8f-9a0b-4c1d-8e2f-3a4b5c6d7e8f",
-      "version": [ 1, 6, 11 ],
+      "version": [ 1, 6, 12 ],
       "entry": "scripts/index.js"
     }
   ],
@@ -32,7 +32,7 @@
     },
     {
       "uuid": "fd6b6382-c53c-4ab4-82bc-be11ef3f45dc",
-      "version":[1, 2, 11 ]
+      "version":[1, 2, 12 ]
     }
   ],
   "metadata": {
