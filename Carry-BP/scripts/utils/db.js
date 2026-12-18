@@ -10,7 +10,7 @@ export const entityProperties = [
     // -------------------------------------------------------------- Aggressive
     { typeId: "minecraft:cat", aggressive: true },
     // -------------------------------------------------------------- Aggressive
-    
+
     // -------------------------------------------------------------- Glider
     { typeId: "minecraft:chicken", glider: true },
     // -------------------------------------------------------------- Glider
@@ -170,6 +170,18 @@ export const texts = {
         phantom: "howToUnlock.phantom"
     }
 };
+
+export const abilities = [
+    "ghast",
+    "breeze",
+    "enderman",
+    "creeper",
+    "snowgolem",
+    "blaze",
+    "warden",
+    "potato",
+    "phantom"
+];
 
 export const sounds = {
     carry: {
@@ -414,5 +426,6 @@ export const excludeBlocks = new Set([
     "minecraft:activator_rail",
     "minecraft:detector_rail",
     "minecraft:golden_rail",
-    "minecraft:pink_petals"
+    "minecraft:pink_petals",
+    "minecraft:closed_eyeblossom"
 ]);

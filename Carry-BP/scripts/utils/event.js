@@ -95,6 +95,8 @@ world.beforeEvents.explosion.subscribe(e => {
 });
 
 world.beforeEvents.playerInteractWithBlock.subscribe(e => {
+    if (!e.isFirstEvent) return;
+
     const { player, block } = e;
     const manager = new UnlockAbilityManager(player);
 

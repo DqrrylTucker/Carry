@@ -9,6 +9,7 @@
 import { world, system } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
 import { abilityData } from "../player/ability";
+import { abilities } from "./db";
 import { riderData } from "../entity/ride";
 
 export function addonTutorial(player) {
@@ -40,18 +41,6 @@ export function DiskToRAM({ Player, WorldLoadEvent }) {
     }
 
     const ab = abilityData.get(Player.id) ?? {};
-
-    const abilities = [
-        "ghast",
-        "breeze",
-        "enderman",
-        "creeper",
-        "snowgolem",
-        "blaze",
-        "warden",
-        "potato",
-        "phantom"
-    ];
 
     for (const ability of abilities.filter(a => Player.getDynamicProperty(a))) ab[ability] = true;
     abilityData.set(Player.id, ab);

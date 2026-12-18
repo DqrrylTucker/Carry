@@ -102,7 +102,6 @@ export function clearEntityRide(entity) {
 
         const rodePlayer = world.getAllPlayers().find(r => r.id !== entity.id && riderData.get(r.id)?.id === entity.id);
         if (rodePlayer) { // Eğer taşıyıcı bu fonksiyona girerse binicinin verilerini temizle
-            console.warn(rodePlayer.name);
             system.run(() => rodePlayer.playAnimation("animation.player.bob.stationary", { blendOutTime: 0.1, controller: "player_sit" }));
             riderData.delete(rodePlayer.id);
             rodePlayer.setDynamicProperty("rode", undefined);
@@ -134,7 +133,7 @@ export function clearEntityRide(entity) {
         data.carriedLevel--; // Taşıyıcıdan bir eksilt 
         riderData.get(rider.id).level = data.carriedLevel; // Taşıyıcıdan eksilttiğimiz veriyi binicilerin level'i ile eşitle böylece doğru sıralasın
     }
-    data.carriedLevel = currentCarriedLevel; // For içinde Entity'i dahil etmediğimiz için eksiltiğimiz değeri eşitle
+    data.carriedLevel = currentCarriedLevel; // For içinde entity'i dahil etmediğimiz için eksiltiğimiz değeri eşitle
     riderData.delete(entity.id);
 }
 

@@ -235,13 +235,15 @@ export function takeEntity(player, target, e) {
 
         carryEntityData.set(player.id, { id: target.id, typeId: target.typeId, health: targetHealth });
 
-        const manager = new UnlockAbilityManager(player);
-        manager.enderman();
+        const unlockAbilityManager = new UnlockAbilityManager(player);
+        unlockAbilityManager.enderman();
 
         clearEntityRide(target);
         managePlayerData({ Player: player, Target: target });
         system.run(() => {
-            UseAbilityManager.phantom(player, target);
+            const useAbilityManager = new UseAbilityManager({ Player: player, Target: target });
+
+            useAbilityManager.phantom();
             player.playSound(sounds.carry.mobTake)
         });
         return;
@@ -267,10 +269,10 @@ export function pushEntity(player, target, e) {
         if (power > 2) pushEntityLoc.y = viewDirection.y * 2; // Çok yukarı uçmasın diye kontrol  
 
         const Unlockmanager = new UnlockAbilityManager(player);
-        const UseManager = new UseAbilityManager(player, viewDirection, power, target, pushEntityLoc);
+        const UseManager = new UseAbilityManager({ Player: player, ViewDirection: viewDirection, Power: power, Target: target, PushEntityLoc: pushEntityLoc });
 
         Unlockmanager.breeze();
-        UseManager.starter();
+        UseManager.engine();
 
         target.typeId === "minecraft:player" ?
             system.runTimeout(() => {

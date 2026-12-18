@@ -9,7 +9,7 @@
 import { system, EntityDamageCause, ItemStack, world, EntityComponentTypes } from "@minecraft/server";
 import { carryEntityData } from "../entity/carry";
 import { addEntityRide, clearEntityCarrier, clearEntityRide } from "../entity/ride";
-import { entityProperties, excludeEntities, texts } from "../utils/db";
+import { abilities, entityProperties, excludeEntities, texts } from "../utils/db";
 
 export const abilityData = new Map();
 
@@ -20,7 +20,7 @@ export class UnlockAbilityManager {
         this.data = abilityData.get(this.player.id) ?? {};
     }
 
-    unlockedAbilityMessage(unlockedAbilityText) {
+    unlockedAbilitySettings(unlockedAbilityText, abilityName) {
         const unlockedParticleLoc = {
             x: this.player.location.x,
             y: this.player.location.y + 1,
@@ -30,6 +30,12 @@ export class UnlockAbilityManager {
         this.player.sendMessage({ rawtext: [{ text: ">>§a " }, { translate: unlockedAbilityText }] });
         this.player.dimension.spawnParticle("minecraft:totem_particle", unlockedParticleLoc);
         this.player.playSound("random.levelup", { volume: 1, pitch: 0.5 });
+
+        // ----------------------------
+
+        this.data[abilityName] = true;
+        abilityData.set(this.player.id, this.data);
+        this.player.setDynamicProperty(abilityName, true);
     }
 
     ghast(damageSource, hurtEntity) {
@@ -39,11 +45,8 @@ export class UnlockAbilityManager {
             damageSource.damagingProjectile?.typeId !== "minecraft:arrow" ||
             damageSource.damagingEntity.id !== hurtEntity.id
         ) return;
-        this.data.ghast = true;
-        abilityData.set(this.player.id, this.data);
 
-        this.player.setDynamicProperty("ghast", true);
-        system.run(() => this.unlockedAbilityMessage(texts.unlockedAbilities.ghast))
+        system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.ghast, abilities[0]))
     }
 
     breeze() {
@@ -57,138 +60,109 @@ export class UnlockAbilityManager {
 
         if (this.data.AUS_breeze !== 3) return;
 
-        this.data.breeze = true;
-        this.data.AUS_breeze = undefined;
-        this.player.setDynamicProperty("breeze", true);
-
-
-        system.run(() => this.unlockedAbilityMessage(texts.unlockedAbilities.breeze));
+        system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.breeze, abilities[1]));
     }
 
     enderman() {
         if (this.data.enderman) return;
 
         if (this.carryEntityData.typeId !== "minecraft:enderman") return;
-        this.data.enderman = true;
-        abilityData.set(this.player.id, this.data);
-        this.player.setDynamicProperty("enderman", true);
 
-        system.run(() => this.unlockedAbilityMessage(texts.unlockedAbilities.enderman));
+        system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.enderman, abilities[2]));
     }
 
     creeper(e) {
         if (this.data.creeper) return;
         e.cancel = true;
 
-        this.data.creeper = true;
-        abilityData.set(this.player.id, this.data);
-        this.player.setDynamicProperty("creeper", true);
-
-        system.run(() => this.unlockedAbilityMessage(texts.unlockedAbilities.creeper));
+        system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.creeper, abilities[3]));
     }
 
     snowgolem(damageSource, hurtEntity) {
         if (this.data.snowgolem) return;
 
         if (damageSource.cause !== "freezing" || carryEntityData.get(hurtEntity.id)?.typeId !== "minecraft:snow_golem") return;
-        this.data.snowgolem = true;
-        abilityData.set(this.player.id, this.data);
-        this.player.setDynamicProperty("snowgolem", true);
 
-        system.run(() => this.unlockedAbilityMessage(texts.unlockedAbilities.snowgolem));
+        system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.snowgolem, abilities[4]));
     }
 
     blaze(damageSource) {
         if (this.data.blaze) return;
 
         if (damageSource.damagingEntity?.typeId !== "minecraft:blaze" || damageSource.cause !== "projectile") return;
-        this.data.blaze = true;
-        abilityData.set(this.player.id, this.data);
-        this.player.setDynamicProperty("blaze", true);
 
-        system.run(() => this.unlockedAbilityMessage(texts.unlockedAbilities.blaze));
+        system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.blaze, abilities[5]));
     }
 
     warden(damageSource) {
         if (this.data.warden) return;
 
         if (damageSource.cause !== "drowning") return;
-        this.data.warden = true;
-        abilityData.set(this.player.id, this.data);
-        this.player.setDynamicProperty("warden", true);
 
-        system.run(() => this.unlockedAbilityMessage(texts.unlockedAbilities.warden));
+        system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.warden, abilities[6]));
     }
 
     potato(block) {
         if (this.data.potato) return;
 
         if (block.typeId !== "minecraft:potatoes") return;
-        this.data.potato = true;
-        abilityData.set(this.player.id, this.data);
-        this.player.setDynamicProperty("potato", true);
 
-        system.run(() => this.unlockedAbilityMessage(texts.unlockedAbilities.potato));
+        system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.potato, abilities[7]));
     }
 
     phantom(player) {
         if (this.data.phantom) return;
 
         if (!player.isSleeping) return;
-        this.data.phantom = true;
-        abilityData.set(player.id, this.data);
-        player.setDynamicProperty("phantom", true);
 
-        system.run(() => this.unlockedAbilityMessage(texts.unlockedAbilities.phantom));
+        system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.phantom, abilities[8]));
     }
 }
 
 
 export class UseAbilityManager {
-    constructor(player, viewDirection, power, target, pushEntityLoc) {
-        this.target = target;
+    constructor({Player, ViewDirection, Power, Target, PushEntityLoc}) {
+        this.target = Target;
         this.targetData = new Map();
 
-        this.player = player;
+        this.player = Player;
         this.ab = abilityData.get(this.player.id);
-        this.viewDirection = viewDirection;
-        this.power = power;
+        this.viewDirection = ViewDirection;
+        this.power = Power;
 
-        this.pushEntityLoc = pushEntityLoc;
+        this.pushEntityLoc = PushEntityLoc;
         this.entities = null;
     }
 
-    starter() {
+    engine() {
         const runTimeOutId = system.runTimeout(() => {
             if (!this.target || !this.target.isValid) {
                 system.clearRun(runIntervalId);
                 return;
             }
 
-            try {
-                switch (this.ab.abilityPage) {
-                    case 0:
-                        if (this.ab.ghast) this.ghast(true);
-                        break;
+            switch (this.ab.abilityPage) {
+                case 0:
+                    if (this.ab.ghast) this.ghast(true);
+                    break;
 
-                    case 2:
-                        if (this.ab.enderman) this.enderman();
-                        break;
+                case 2:
+                    if (this.ab.enderman) this.enderman();
+                    break;
 
-                    case 3:
-                        if (this.ab.creeper) this.creeper();
-                        break;
+                case 3:
+                    if (this.ab.creeper) this.creeper();
+                    break;
 
-                    case 6:
-                        if (this.ab.warden) this.warden(true);
-                        break;
+                case 6:
+                    if (this.ab.warden) this.warden(true);
+                    break;
 
-                    case 7:
-                        if (this.ab.potato) this.potato(true);
-                        break;
-                }
+                case 7:
+                    if (this.ab.potato) this.potato(true);
+                    break;
             }
-            finally { system.clearRun(runIntervalId); }
+            system.clearRun(runIntervalId);
         }, this.power * 2);
 
         //----------------------------------------------------------
@@ -204,40 +178,34 @@ export class UseAbilityManager {
                 location: this.target.location, maxDistance: 1.70, excludeTypes: excludeEntities.slice(1)
             }).filter(m => m.id !== this.target.id && m.id !== this.player.id);
 
-            try {
-                switch (this.ab.abilityPage) {
-                    case undefined:
-                        this.normal(runIntervalId, runTimeOutId);
-                        break;
+            switch (this.ab.abilityPage) {
+                case undefined:
+                    this.normal(runIntervalId, runTimeOutId);
+                    break;
 
-                    case 0:
-                        if (this.ab.ghast) this.ghast();
-                        break;
+                case 0:
+                    if (this.ab.ghast) this.ghast();
+                    break;
 
-                    case 1:
-                        if (this.ab.breeze) this.breeze(runIntervalId, runTimeOutId);
-                        break;
+                case 1:
+                    if (this.ab.breeze) this.breeze(runIntervalId, runTimeOutId);
+                    break;
 
-                    case 4:
-                        if (this.ab.snowgolem) this.snowgolem();
-                        break;
+                case 4:
+                    if (this.ab.snowgolem) this.snowgolem();
+                    break;
 
-                    case 5:
-                        if (this.ab.blaze) this.blaze();
-                        break;
+                case 5:
+                    if (this.ab.blaze) this.blaze();
+                    break;
 
-                    case 6:
-                        if (this.ab.warden) this.warden();
-                        break;
+                case 6:
+                    if (this.ab.warden) this.warden();
+                    break;
 
-                    case 7:
-                        if (this.ab.potato) this.potato();
-                        break;
-                }
-            }
-            catch {
-                system.clearRun(runIntervalId);
-                system.clearRun(runTimeOutId);
+                case 7:
+                    if (this.ab.potato) this.potato();
+                    break;
             }
         });
     }
@@ -248,8 +216,6 @@ export class UseAbilityManager {
     }
 
     ghast(returnBom = null) {
-        if (!this.target || !this.target.isValid) return;
-
         if (returnBom) {
             this.target.applyImpulse({ x: -this.pushEntityLoc.x, y: 0.50, z: -this.pushEntityLoc.z });
             return;
@@ -264,8 +230,6 @@ export class UseAbilityManager {
     }
 
     breeze(startRun, endRun) {
-        if (!this.target || !this.target.isValid) return;
-
         for (const mob of this.entities) {
             mob.applyImpulse({ x: this.viewDirection.x, y: this.power - 2, z: this.viewDirection.z + 2 });
 
@@ -284,8 +248,6 @@ export class UseAbilityManager {
     }
 
     creeper() {
-        if (!this.target || !this.target.isValid) return;
-
         const targetLoc = this.target.location;
 
         this.player.addEffect("resistance", 20, { amplifier: 255, showParticles: false });
@@ -299,8 +261,6 @@ export class UseAbilityManager {
     }
 
     snowgolem() {
-        if (!this.target || !this.target.isValid) return;
-
         this.target.dimension.spawnParticle("minecraft:cauldron_explosion_emitter", this.target.location);
         this.target.addEffect("fire_resistance", 20, { amplifier: 255, showParticles: false });
 
@@ -328,8 +288,6 @@ export class UseAbilityManager {
     }
 
     blaze() {
-        if (!this.target || !this.target.isValid) return;
-
         this.target.addEffect("fire_resistance", 500, { amplifier: 255, showParticles: false });
 
         const blockLocs = [
@@ -351,8 +309,6 @@ export class UseAbilityManager {
     }
 
     warden(destroying = null) {
-        if (!this.target || !this.target.isValid) return;
-
         if (destroying) {
             const target = this.player.dimension.getEntities().find(t => this.targetData.get("destroying")?.id === t.id);
             if (!target) return;
@@ -385,7 +341,7 @@ export class UseAbilityManager {
     potato(destroying = null) {
         if (destroying) {
             if (this.target.location.y > 319 || this.target.location.y < -63) return;
-            
+
             const distance = 1;
 
             this.target.runCommand(
@@ -397,24 +353,24 @@ export class UseAbilityManager {
             return;
         }
 
-       this.target.dimension.spawnParticle("minecraft:falling_dust_sand_particle", this.target.location);
+        this.target.dimension.spawnParticle("minecraft:falling_dust_sand_particle", this.target.location);
     }
 
-    static phantom(player, target) {
-        if (abilityData.get(player.id)?.abilityPage !== 8 || target.typeId === "carry_throw:block" || target.typeId === "minecraft:player") return;
+    phantom() {
+        if (abilityData.get(this.player.id)?.abilityPage !== 8 || this.target.typeId === "carry_throw:block" || this.target.typeId === "minecraft:player") return;
         const random = Math.floor(Math.random() * entityProperties.length);
         const typeId = entityProperties[random].typeId;
 
-        if (typeId === "minecraft:player" || typeId === target.typeId) {
-            this.phantom(player, target);
+        if (typeId === "minecraft:player" || typeId === this.target.typeId) {
+            this.phantom();
             return;
         }
 
-        const spawnEntity = player.dimension.spawnEntity(typeId, player.location);
+        const spawnEntity = this.player.dimension.spawnEntity(typeId, this.player.location);
         const entityHealth = spawnEntity.getComponent(EntityComponentTypes.Health)?.currentValue.toFixed(1);
-        carryEntityData.set(player.id, { id: spawnEntity.id, typeId: spawnEntity.typeId, health: entityHealth });
+        carryEntityData.set(this.player.id, { id: spawnEntity.id, typeId: spawnEntity.typeId, health: entityHealth });
 
-        target.remove();
+        this.target.remove();
     }
 }
 
