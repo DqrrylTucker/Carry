@@ -45,15 +45,15 @@ export function saveBlock(player, block, e) {
                 { saveMode: StructureSaveMode.World, includeBlocks: true, includeEntities: false }
             );
 
-
         const container = block.getComponent(EntityComponentTypes.Inventory)?.container;
 
-        if (container) // Depolayıcı bloklar eşyaları yere düşürmesi diye boşaltma
+        if (container) // Depolayıcı bloklar eşyaları yere düşürmesin diye boşaltma
             for (let i = 0; i < container.size; i++)
                 container.setItem(i, undefined);
 
+        // iç içe geçmiş bir blok olabileceği için iki kere air yapıyorum
         block.setType("minecraft:air");
-        block.setType("minecraft:air"); // iç içe geçmiş bir blok olabileceği için iki kere air yapıyorum
+        block.setType("minecraft:air");
     });
 }
 
@@ -183,7 +183,9 @@ export function placeBlock(player, target) {
             return;
         }
 
-        if (target.location.y > 319 || target.location.y < -63) return;
+        const { min, max } = target.dimension.heightRange;
+
+        if (target.location.y < min || target.location.y > max) return;
 
         const block = target.dimension.getBlock(target.location);
         if (!block || !block?.isValid) return;
@@ -209,7 +211,7 @@ export function placeBlock(player, target) {
                 world.structureManager.delete(identifier);
                 target.remove();
             }
-            catch {  }
+            catch { }
         }
         else duration++;
     });

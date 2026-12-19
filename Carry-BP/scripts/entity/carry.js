@@ -20,11 +20,17 @@ class EntityComponentManager {
         this.player = player;
         this.rot = this.player.getRotation();
         this.entity = entity;
+
+        const { min, max } = this.entity.dimension.heightRange;
+
+        this.isHeightRange = this.entity.location.y < min || this.entity.location.y >= max;
     }
 
     entityHealthShow() { if (!carryEntityData.get(this.player.id)?.power) this.player.onScreenDisplay.setActionBar("[ " + (carryEntityData.get(this.player.id).health ?? 0.50) + " ]"); }
 
     suffocationBlock() {
+        if (this.isHeightRange) return;
+
         const distance = 0.10;
 
         const blockLocs = [
@@ -47,6 +53,8 @@ class EntityComponentManager {
     }
 
     useEntityProperties() {
+        if (this.isHeightRange) return;
+
         const entityProperty = entityProperties.find(e => e.typeId === this.entity.typeId);
         const effectDuration = 7;
 
@@ -65,8 +73,6 @@ class EntityComponentManager {
             ];
 
             for (const b of blockLocs) {
-                if (b.y > 319 || b.y < -63) continue;
-
                 const block = this.player.dimension.getBlock({ x: b.x, y: b.y, z: b.z });
                 if (excludeBlocks.has(block?.typeId)) continue;
 
@@ -101,7 +107,7 @@ class EntityComponentManager {
     }
 
     disableDimensionChange() {
-        if (this.entity.location.y > 319 || this.entity.location.y < -63) return;
+        if (this.isHeightRange) return;
 
         const entityBlockLocs = [
             { x: this.entity.location.x + 1, y: this.entity.location.y, z: this.entity.location.z },
@@ -268,11 +274,11 @@ export function pushEntity(player, target, e) {
 
         if (power > 2) pushEntityLoc.y = viewDirection.y * 2; // Çok yukarı uçmasın diye kontrol  
 
-        const Unlockmanager = new UnlockAbilityManager(player);
-        const UseManager = new UseAbilityManager({ Player: player, ViewDirection: viewDirection, Power: power, Target: target, PushEntityLoc: pushEntityLoc });
+        const unlockAbilityManager = new UnlockAbilityManager(player);
+        const useAbilityManager = new UseAbilityManager({ Player: player, ViewDirection: viewDirection, Power: power, Target: target, PushEntityLoc: pushEntityLoc });
 
-        Unlockmanager.breeze();
-        UseManager.engine();
+        unlockAbilityManager.breeze();
+        useAbilityManager.engine();
 
         target.typeId === "minecraft:player" ?
             system.runTimeout(() => {

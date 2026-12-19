@@ -62,6 +62,7 @@ export const entityProperties = [
     { typeId: "minecraft:turtle", weight: 3 },
     { typeId: "minecraft:enderman", weight: 3 },
     // -------------------------------------------------------------- Climbing
+    { typeId: "minecraft:cave_spider", weight: 1, wallClimber: true },
     { typeId: "minecraft:spider", weight: 3, wallClimber: true },
     // -------------------------------------------------------------- Climbing
 

@@ -6,7 +6,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { system, EntityDamageCause, ItemStack, world, EntityComponentTypes } from "@minecraft/server";
+import { system, EntityDamageCause, EntityComponentTypes } from "@minecraft/server";
 import { carryEntityData } from "../entity/carry";
 import { addEntityRide, clearEntityCarrier, clearEntityRide } from "../entity/ride";
 import { abilities, entityProperties, excludeEntities, texts } from "../utils/db";
@@ -121,7 +121,7 @@ export class UnlockAbilityManager {
 
 
 export class UseAbilityManager {
-    constructor({Player, ViewDirection, Power, Target, PushEntityLoc}) {
+    constructor({ Player, ViewDirection, Power, Target, PushEntityLoc }) {
         this.target = Target;
         this.targetData = new Map();
 
@@ -151,7 +151,7 @@ export class UseAbilityManager {
                     break;
 
                 case 3:
-                    if (this.ab.creeper) this.creeper();
+                    if (this.ab.creeper) this.creeper(null, null, true);
                     break;
 
                 case 6:
@@ -174,6 +174,9 @@ export class UseAbilityManager {
                 return;
             }
 
+            const { min, max } = this.target.dimension.heightRange;
+            if (this.target.location.y < min || this.target.location.y >= max) return;
+
             this.entities = this.target.dimension.getEntities({
                 location: this.target.location, maxDistance: 1.70, excludeTypes: excludeEntities.slice(1)
             }).filter(m => m.id !== this.target.id && m.id !== this.player.id);
@@ -189,6 +192,10 @@ export class UseAbilityManager {
 
                 case 1:
                     if (this.ab.breeze) this.breeze(runIntervalId, runTimeOutId);
+                    break;
+
+                case 3:
+                    if (this.ab.creeper) this.creeper(runIntervalId, runTimeOutId);
                     break;
 
                 case 4:
@@ -247,17 +254,27 @@ export class UseAbilityManager {
         system.runTimeout(() => this.player.playSound("mob.endermen.portal", { pitch: 1.2 }), 3);
     }
 
-    creeper() {
-        const targetLoc = this.target.location;
+    creeper(startRun, endRun, exploding = null) {
+        if (exploding) {
+            const targetLoc = this.target.location;
 
-        this.player.addEffect("resistance", 20, { amplifier: 255, showParticles: false });
+            this.player.addEffect("resistance", 20, { amplifier: 255, showParticles: false });
 
-        if (this.target.typeId !== "minecraft:player") this.target.remove();
+            if (this.target.typeId !== "minecraft:player") this.target.remove();
 
-        this.player.dimension.createExplosion(targetLoc, 1, {
-            causesFire: false,
-            breaksBlocks: true,
-        });
+            this.player.dimension.createExplosion(targetLoc, 1, {
+                causesFire: false,
+                breaksBlocks: true,
+            });
+            return;
+        }
+
+        if (!this.entities[0]) return;
+        this.creeper(null, null, true);
+
+        if (!startRun || !endRun) return;
+        system.clearRun(startRun);
+        system.clearRun(endRun);
     }
 
     snowgolem() {
@@ -275,7 +292,6 @@ export class UseAbilityManager {
         ];
 
         for (const blockLoc of blocksLoc) {
-            if (blockLoc.y > 319 || blockLoc.y < -63) continue;
             const block = this.target.dimension.getBlock(blockLoc);
 
             if (block?.typeId === "minecraft:fire") block.setType("minecraft:air");
@@ -296,7 +312,6 @@ export class UseAbilityManager {
         ];
 
         for (const blockLoc of blockLocs) {
-            if (blockLoc.y > 319 || blockLoc.y < -63) continue;
             const block = this.target.dimension.getBlock(blockLoc);
 
             if (block?.typeId === "minecraft:air") block.setType("minecraft:fire");
@@ -316,32 +331,31 @@ export class UseAbilityManager {
             if (target.typeId === "minecraft:player") {
                 target.addEffect("invisibility", 100, { showParticles: false });
                 target.kill();
+                return;
             }
 
-            else {
-                clearEntityCarrier(target);
-                clearEntityRide(target);
-                target.remove();
-            }
+            clearEntityCarrier(target);
+            clearEntityRide(target);
+            target.remove();
             return;
         }
 
-        if (this.targetData.has("destroying"))
-            for (const entity of this.player.dimension.getEntities().filter(e => this.target.id !== e.id))
+        if (this.targetData.has("destroying")) {
+            for (const entity of this.player.dimension.getEntities())
                 entity.teleport(entity.location);
+            return;
+        }
 
-        else
-            for (const doomed of this.entities) {
-                doomed.dimension.spawnParticle("minecraft:sonic_explosion", { x: doomed.location.x, y: doomed.location.y + 0.50, z: doomed.location.z });
-                this.targetData.set("destroying", { id: doomed.id });
-                break;
-            }
+        const doomed = this.entities[0];
+        if (!doomed) return;
+
+        doomed.dimension.spawnParticle("minecraft:sonic_explosion", { x: doomed.location.x, y: doomed.location.y + 0.50, z: doomed.location.z });
+        this.targetData.set("destroying", { id: doomed.id });
+
     }
 
     potato(destroying = null) {
         if (destroying) {
-            if (this.target.location.y > 319 || this.target.location.y < -63) return;
-
             const distance = 1;
 
             this.target.runCommand(

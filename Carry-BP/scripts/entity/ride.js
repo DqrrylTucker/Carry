@@ -117,23 +117,29 @@ export function clearEntityRide(entity) {
 
     const carrier = entity.dimension.getEntities().find(c => carrierData.has(c.id) && riderData.get(entity.id)?.id === c.id);
     if (!carrier) return;
-    const data = carrierData.get(carrier.id) ?? {};
-    const currentCarriedLevel = data.carriedLevel - 1; // 1 eksilt böylece doğru sıralama yapsın
 
-    if (data.carriedLevel === riderData.get(entity.id).level) {
-        data.carriedLevel--; // Eğer üstten bir mob alınırsa sadece taşıyıcıdan eksilt sıra kaymasın
+    const cd = carrierData.get(carrier.id) ?? {};
+    const currentCarriedLevel = cd.carriedLevel - 1; // 1 eksilt böylece doğru sıralama yapsın
+
+    if (cd.carriedLevel === riderData.get(entity.id).level) {
+        cd.carriedLevel--; // Eğer üstten bir mob alınırsa sadece taşıyıcıdan eksilt sıra kaymasın
         riderData.delete(entity.id);
 
         // Eğer 1'den küçük ise artık taşıyıcı verisine gerek kalmadı
-        if (data.carriedLevel < 1) carrierData.delete(carrier.id);
+        if (cd.carriedLevel < 1) carrierData.delete(carrier.id);
         return;
     }
 
-    for (const rider of carrier.dimension.getEntities().filter(r => riderData.get(r.id)?.id === carrier.id && entity.id !== r.id)) {
-        data.carriedLevel--; // Taşıyıcıdan bir eksilt 
-        riderData.get(rider.id).level = data.carriedLevel; // Taşıyıcıdan eksilttiğimiz veriyi binicilerin level'i ile eşitle böylece doğru sıralasın
+    for (const rider of carrier.dimension.getEntities().filter(r =>
+        riderData.get(r.id)?.level !== 1 &&
+        riderData.get(r.id)?.id === carrier.id &&
+        entity.id !== r.id
+    )) {
+        if (riderData.get(entity.id).level > riderData.get(rider.id).level) continue;
+        riderData.get(rider.id).level--;
     }
-    data.carriedLevel = currentCarriedLevel; // For içinde entity'i dahil etmediğimiz için eksiltiğimiz değeri eşitle
+
+    cd.carriedLevel = currentCarriedLevel; // For içinde entity'i dahil etmediğimiz için eksiltiğimiz değeri eşitle
     riderData.delete(entity.id);
 }
 

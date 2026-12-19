@@ -27,48 +27,6 @@ world.beforeEvents.playerLeave.subscribe(e => {
     managePlayerData({ Player: player, PlayerLeave: true });
 });
 
-world.afterEvents.playerSpawn.subscribe(e => {
-    const player = e.player;
-
-    if (e.initialSpawn) {
-        DiskToRAM({ Player: player });
-        addonTutorial(player);
-
-        const entity = player.dimension.getEntities({ type: "carry_throw:block" }).find(e => blockData.get(player.id)?.id !== e.id);
-        if (entity) placeBlock(player, entity);
-
-        return;
-    }
-
-    managePlayerData({ Player: player });
-});
-
-world.afterEvents.entityHurt.subscribe(e => {
-    const { damageSource, hurtEntity } = e;
-
-    clearEntityRide(hurtEntity);
-    clearEntityCarrier(hurtEntity);
-
-    const rider = world.getAllPlayers().find(r => carryEntityData.get(r.id)?.id === hurtEntity.id);
-    if (rider) managePlayerData({ Player: rider, Target: hurtEntity, carryDelete: true });
-
-    if (hurtEntity.typeId !== "minecraft:player") return;
-
-    const manager = new UnlockAbilityManager(hurtEntity);
-    manager.ghast(damageSource, hurtEntity);
-    manager.snowgolem(damageSource, hurtEntity);
-    manager.blaze(damageSource);
-    manager.warden(damageSource);
-
-    if (carryEntityData.has(hurtEntity.id)) {
-        const target = world.getEntity(carryEntityData.get(hurtEntity.id)?.id);
-        placeBlock(hurtEntity, target);
-
-        const carried = world.getAllPlayers().find(c => carryEntityData.get(hurtEntity.id)?.id === c.id);
-        managePlayerData({ Player: hurtEntity, Target: carried, carryDelete: true });
-    }
-});
-
 world.beforeEvents.playerInteractWithEntity.subscribe(e => {
     const { player, target } = e;
 
@@ -131,6 +89,48 @@ world.beforeEvents.playerBreakBlock.subscribe(e => { if (carryEntityData.has(e.p
 world.beforeEvents.entityItemPickup.subscribe(e => { if (carryEntityData.has(e.entity.id)) e.cancel = true; });
 
 //------------------------------------------------------------------------------------------
+
+world.afterEvents.playerSpawn.subscribe(e => {
+    const player = e.player;
+
+    if (e.initialSpawn) {
+        DiskToRAM({ Player: player });
+        addonTutorial(player);
+
+        const entity = player.dimension.getEntities({ type: "carry_throw:block" }).find(e => blockData.get(player.id)?.id !== e.id);
+        if (entity) placeBlock(player, entity);
+
+        return;
+    }
+
+    managePlayerData({ Player: player });
+});
+
+world.afterEvents.entityHurt.subscribe(e => {
+    const { damageSource, hurtEntity } = e;
+
+    clearEntityRide(hurtEntity);
+    clearEntityCarrier(hurtEntity);
+
+    const rider = world.getAllPlayers().find(r => carryEntityData.get(r.id)?.id === hurtEntity.id);
+    if (rider) managePlayerData({ Player: rider, Target: hurtEntity, carryDelete: true });
+
+    if (hurtEntity.typeId !== "minecraft:player") return;
+
+    const manager = new UnlockAbilityManager(hurtEntity);
+    manager.ghast(damageSource, hurtEntity);
+    manager.snowgolem(damageSource, hurtEntity);
+    manager.blaze(damageSource);
+    manager.warden(damageSource);
+
+    if (carryEntityData.has(hurtEntity.id)) {
+        const target = world.getEntity(carryEntityData.get(hurtEntity.id)?.id);
+        placeBlock(hurtEntity, target);
+
+        const carried = world.getAllPlayers().find(c => carryEntityData.get(hurtEntity.id)?.id === c.id);
+        managePlayerData({ Player: hurtEntity, Target: carried, carryDelete: true });
+    }
+});
 
 const worldLoad = world.afterEvents.worldLoad.subscribe(() => {
     for (const player of world.getAllPlayers()) {
