@@ -42,11 +42,9 @@ export class UnlockAbilityManager {
         if (this.data.ghast) return;
 
         if (
-            damageSource.damagingProjectile?.typeId !== "minecraft:arrow" ||
-            damageSource.damagingEntity.id !== hurtEntity.id
-        ) return;
-
-        system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.ghast, abilities[0]))
+            damageSource.damagingProjectile?.typeId === "minecraft:arrow" &&
+            damageSource.damagingEntity.id === hurtEntity.id
+        ) system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.ghast, abilities[0]));
     }
 
     breeze() {
@@ -58,17 +56,15 @@ export class UnlockAbilityManager {
             abilityData.set(this.player.id, this.data);
         }
 
-        if (this.data.AUS_breeze !== 3) return;
-
-        system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.breeze, abilities[1]));
+        if (this.data.AUS_breeze === 3)
+            system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.breeze, abilities[1]));
     }
 
     enderman() {
         if (this.data.enderman) return;
 
-        if (this.carryEntityData.typeId !== "minecraft:enderman") return;
-
-        system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.enderman, abilities[2]));
+        if (this.carryEntityData.typeId === "minecraft:enderman")
+            system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.enderman, abilities[2]));
     }
 
     creeper(e) {
@@ -81,41 +77,36 @@ export class UnlockAbilityManager {
     snowgolem(damageSource, hurtEntity) {
         if (this.data.snowgolem) return;
 
-        if (damageSource.cause !== "freezing" || carryEntityData.get(hurtEntity.id)?.typeId !== "minecraft:snow_golem") return;
-
-        system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.snowgolem, abilities[4]));
+        if (damageSource.cause === "freezing" && carryEntityData.get(hurtEntity.id)?.typeId === "minecraft:snow_golem")
+            system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.snowgolem, abilities[4]));
     }
 
     blaze(damageSource) {
         if (this.data.blaze) return;
 
-        if (damageSource.damagingEntity?.typeId !== "minecraft:blaze" || damageSource.cause !== "projectile") return;
-
-        system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.blaze, abilities[5]));
+        if (damageSource.damagingEntity?.typeId === "minecraft:blaze" && damageSource.cause === "projectile")
+            system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.blaze, abilities[5]));
     }
 
     warden(damageSource) {
         if (this.data.warden) return;
 
-        if (damageSource.cause !== "drowning") return;
-
-        system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.warden, abilities[6]));
+        if (damageSource.cause === "drowning")
+            system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.warden, abilities[6]));
     }
 
     potato(block) {
         if (this.data.potato) return;
 
-        if (block.typeId !== "minecraft:potatoes") return;
-
-        system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.potato, abilities[7]));
+        if (block.typeId === "minecraft:potatoes")
+            system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.potato, abilities[7]));
     }
 
     phantom(player) {
         if (this.data.phantom) return;
 
-        if (!player.isSleeping) return;
-
-        system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.phantom, abilities[8]));
+        if (player.isSleeping)
+            system.run(() => this.unlockedAbilitySettings(texts.unlockedAbilities.phantom, abilities[8]));
     }
 }
 
@@ -132,6 +123,9 @@ export class UseAbilityManager {
 
         this.pushEntityLoc = PushEntityLoc;
         this.entities = null;
+
+        const { min, max } = this.target.dimension.heightRange;
+        this.isHeightRange = this.target.location.y < min || this.target.location.y >= max;
     }
 
     engine() {
@@ -140,6 +134,8 @@ export class UseAbilityManager {
                 system.clearRun(runIntervalId);
                 return;
             }
+
+            if (this.isHeightRange) return;
 
             switch (this.ab.abilityPage) {
                 case 0:
@@ -174,8 +170,7 @@ export class UseAbilityManager {
                 return;
             }
 
-            const { min, max } = this.target.dimension.heightRange;
-            if (this.target.location.y < min || this.target.location.y >= max) return;
+            if (this.isHeightRange) return;
 
             this.entities = this.target.dimension.getEntities({
                 location: this.target.location, maxDistance: 1.70, excludeTypes: excludeEntities.slice(1)
@@ -262,10 +257,12 @@ export class UseAbilityManager {
 
             if (this.target.typeId !== "minecraft:player") this.target.remove();
 
-            this.player.dimension.createExplosion(targetLoc, 1, {
-                causesFire: false,
-                breaksBlocks: true,
-            });
+            try {
+                this.player.dimension.createExplosion(targetLoc, 1, {
+                    causesFire: false,
+                    breaksBlocks: true,
+                });
+            } catch { }
             return;
         }
 

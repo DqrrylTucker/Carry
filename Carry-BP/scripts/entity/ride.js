@@ -96,7 +96,7 @@ export function addEntityRide({ Player, Target, StartRun, EndRun }) {
 export function clearEntityRide(entity) {
     if (entity.typeId === "minecraft:player") {
         system.run(() => {
-            if (entity && entity.isValid) // system gecikmeli çalıştığı için hata almamak için nesneyi ve nesnenin geçerli olup olmadığını kontrol etme
+            if (entity && entity.isValid)
                 entity.playAnimation("animation.player.bob.stationary", { blendOutTime: 0.1, controller: "player_sit" });
         });
 

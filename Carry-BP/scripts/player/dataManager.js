@@ -25,15 +25,14 @@ export function managePlayerData({ Player, Target, PlayerLeave, carryDelete }) {
 
             if (Target && Target.typeId === "minecraft:player")
                 Target.playAnimation("animation.player.riding.legs", { blendOutTime: 0, stopExpression: "0", controller: "player_sit" });
+            return;
         }
 
-        else {
-            Player.playAnimation("animation.player.bob.stationary", { blendOutTime: 0.1, controller: "block_hold" });
-            Player.playAnimation("animation.player.bob.stationary", { blendOutTime: 0.1, controller: "player_sit" });
+        Player.playAnimation("animation.player.bob.stationary", { blendOutTime: 0.1, controller: "block_hold" });
+        Player.playAnimation("animation.player.bob.stationary", { blendOutTime: 0.1, controller: "player_sit" });
 
-            if (Target && Target.typeId === "minecraft:player")
-                Target.playAnimation("animation.player.bob.stationary", { blendOutTime: 0.1, controller: "player_sit" });
-        }
+        if (Target && Target.typeId === "minecraft:player")
+            Target.playAnimation("animation.player.bob.stationary", { blendOutTime: 0.1, controller: "player_sit" });
     });
 }
 

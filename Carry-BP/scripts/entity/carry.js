@@ -22,7 +22,6 @@ class EntityComponentManager {
         this.entity = entity;
 
         const { min, max } = this.entity.dimension.heightRange;
-
         this.isHeightRange = this.entity.location.y < min || this.entity.location.y >= max;
     }
 
@@ -200,7 +199,7 @@ export function powerCount({ Player, EventCancel } = {}) {
 
         data.power = data.power ?? 0;
 
-        if (data.powerCount && data.power < 10) {
+        if (data.powerCount && data.power < 5) {
             system.run(() => player.playSound(sounds.carry.powerCount, { pitch: 2 }));
             data.power = data.power + 1;
         }
