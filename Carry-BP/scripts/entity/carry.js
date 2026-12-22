@@ -104,39 +104,14 @@ class EntityComponentManager {
             this.player.applyDamage(1, { cause: "entityAttack", damagingEntity: this.entity });
         }
     }
-
-    disableDimensionChange() {
-        if (this.isHeightRange) return;
-
-        const entityBlockLocs = [
-            { x: this.entity.location.x + 1, y: this.entity.location.y, z: this.entity.location.z },
-            { x: this.entity.location.x - 1, y: this.entity.location.y, z: this.entity.location.z },
-
-            { x: this.entity.location.x, y: this.entity.location.y, z: this.entity.location.z + 1 },
-            { x: this.entity.location.x, y: this.entity.location.y, z: this.entity.location.z - 1 },
-
-            { x: this.entity.location.x, y: this.entity.location.y + 1, z: this.entity.location.z },
-            { x: this.entity.location.x, y: this.entity.location.y - 1, z: this.entity.location.z }
-        ];
-
-        for (const entityBlockLoc of entityBlockLocs) {
-            const block = this.player.dimension.getBlock(entityBlockLoc);
-            if (!block || !block.isValid) continue;
-
-            if (this.entity.typeId === "carry_throw:block" && (block.typeId === "minecraft:portal" || block.typeId === "minecraft:end_portal")) {
-                managePlayerData({ Player: this.player, carryDelete: true });
-                placeBlock(this.player, this.entity);
-            }
-        }
-    }
 }
 
 export function entityCarrying() {
     if (carryEntityData.size === 0) return;
 
-    for (const [playerId, entityId] of carryEntityData) {
+    for (const [playerId, data] of carryEntityData) {
         const player = world.getEntity(playerId);
-        const entity = world.getEntity(entityId.id);
+        const entity = world.getEntity(data.id);
 
         player.addEffect("weakness", 7, { amplifier: 255, showParticles: false }); // Oyuncu taşıdığı mob'a hasar vermesin
 
@@ -178,7 +153,6 @@ export function entityCarrying() {
         manager.entityHealthShow(); // Taşınan mob'un canını göster
         manager.suffocationBlock(); // Blok içine sıkışmasını engellemek için
         manager.useEntityProperties(); // Mob'un özelliklerini kullanma (ağırlık, dondurma efektleri vb.)
-        manager.disableDimensionChange(); // Taşınan bloğun boyut değiştirmesini engelleme
     }
 }
 

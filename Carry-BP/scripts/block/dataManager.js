@@ -117,7 +117,7 @@ function saveHorizontalBlock(player, block, identifier) {
         const sideContainer = sideBlock.getComponent(EntityComponentTypes.Inventory)?.container;
 
         if (blockContainer.size > 27) { // çift sandıkların boyutu 54 olduğu için güvenli kontrol
-            if (sideBlock.typeId !== block.typeId) continue;
+            if (sideBlock.typeId !== block.typeId || sideContainer?.size < 27) continue;
             world.structureManager.createFromWorld(
                 identifier,
                 player.dimension, block.location, blockLoc,
@@ -167,7 +167,7 @@ function saveVerticalBlock(player, block, identifier) {
 }
 
 export function placeBlock(player, target) {
-    if (target.typeId !== "carry_throw:block") return;
+    if (target?.typeId !== "carry_throw:block") return;
 
     const identifier = "blockId:" + player.id;
 
@@ -215,4 +215,18 @@ export function placeBlock(player, target) {
         }
         else duration++;
     });
+}
+
+export function forcePlaceBlock(player, blockLocation, dimension) {
+    if (!world.structureManager.get("blockId:" + player.id)) return;
+    
+    const block = dimension.getBlock(blockLocation);
+
+    console.warn("A");
+
+    if (!block || !block.isValid) return;
+
+    const spawnEntityBlock = dimension.spawnEntity("carry_throw:block", { x: blockLocation.x, y: blockLocation.y + 1, z: blockLocation.z });
+
+    placeBlock(player, spawnEntityBlock);
 }

@@ -11,7 +11,7 @@ import { pushEntity, carryEntityData, takeEntity, powerCount } from "../entity/c
 import { managePlayerData } from "../player/dataManager";
 import { abilityBar, UnlockAbilityManager } from "../player/ability";
 import { addEntityRide, clearEntityCarrier, clearEntityRide } from "../entity/ride";
-import { blockData, placeBlock, saveBlock } from "../block/dataManager";
+import { blockData, forcePlaceBlock, placeBlock, saveBlock } from "../block/dataManager";
 import { addonTutorial, DiskToRAM } from "./init";
 
 world.beforeEvents.playerLeave.subscribe(e => {
@@ -76,13 +76,11 @@ world.beforeEvents.entityRemove.subscribe(e => {
     clearEntityCarrier(removedEntity);
     clearEntityRide(removedEntity);
 
-    if (removedEntity.typeId !== "carry_throw:block") return;
-    const carriedBlock = world.getAllPlayers().find(p => blockData.get(p.id)?.id === removedEntity.id);
-    system.run(() => {
-        if (!carriedBlock) return;
-        world.structureManager.delete("blockId:" + carriedBlock.id);
-        blockData.delete(carriedBlock.id);
-    });
+    if (removedEntity.typeId === "carry_throw:block") {
+        const player = world.getAllPlayers()[0];
+        const { dimension, location } = removedEntity;
+        system.run(() => forcePlaceBlock(player, location, dimension));
+    }
 });
 
 world.beforeEvents.playerBreakBlock.subscribe(e => { if (carryEntityData.has(e.player.id)) e.cancel = true; });
@@ -130,6 +128,12 @@ world.afterEvents.entityHurt.subscribe(e => {
         const carried = world.getAllPlayers().find(c => carryEntityData.get(hurtEntity.id)?.id === c.id);
         managePlayerData({ Player: hurtEntity, Target: carried, carryDelete: true });
     }
+});
+
+world.afterEvents.playerDimensionChange.subscribe(e => {
+    const { player, toDimension } = e;
+
+    forcePlaceBlock(player, player.location, toDimension);
 });
 
 const worldLoad = world.afterEvents.worldLoad.subscribe(() => {
