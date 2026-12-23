@@ -6,10 +6,11 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { system, EntityDamageCause, EntityComponentTypes } from "@minecraft/server";
+import { system, EntityDamageCause, EntityComponentTypes, world } from "@minecraft/server";
 import { carryEntityData } from "../entity/carry";
 import { addEntityRide, clearEntityCarrier, clearEntityRide } from "../entity/ride";
 import { abilities, entityProperties, excludeEntities, texts } from "../utils/db";
+import { blockData } from "../block/dataManager";
 
 export const abilityData = new Map();
 
@@ -258,6 +259,8 @@ export class UseAbilityManager {
             if (this.target.typeId !== "minecraft:player") this.target.remove();
 
             try {
+                world.structureManager.delete("blockId:" + this.player.id);
+                blockData.delete(this.player.id);
                 this.player.dimension.createExplosion(targetLoc, 1, {
                     causesFire: false,
                     breaksBlocks: true,

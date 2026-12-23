@@ -74,7 +74,12 @@
       "minecraft:damage_sensor": { "triggers": [ { "deals_damage": "no" } ] },
       "minecraft:health": { "value": 0.50, "max": 0.50 },
       "minecraft:knockback_resistance": { "value": 1.0 },
-      "minecraft:fire_immune": true
+      "minecraft:fire_immune": true,
+      "minecraft:despawn": {
+      "despawn_from_simulation_edge": true,
+      "despawn_from_chance": false,
+      "despawn_from_inactivity": false
+      }
     },
     "events": {
       "blockSize:big": { "add": { "component_groups": [ "blockSize:big" ] } },

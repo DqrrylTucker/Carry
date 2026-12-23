@@ -217,12 +217,10 @@ export function placeBlock(player, target) {
     });
 }
 
-export function forcePlaceBlock(player, blockLocation, dimension) {
+export async function forcePlaceBlock(player, blockLocation, dimension) {
     if (!world.structureManager.get("blockId:" + player.id)) return;
-    
-    const block = dimension.getBlock(blockLocation);
 
-    console.warn("A");
+    const block = dimension.getBlock(blockLocation);
 
     if (!block || !block.isValid) return;
 

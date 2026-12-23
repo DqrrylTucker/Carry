@@ -76,11 +76,10 @@ world.beforeEvents.entityRemove.subscribe(e => {
     clearEntityCarrier(removedEntity);
     clearEntityRide(removedEntity);
 
-    if (removedEntity.typeId === "carry_throw:block") {
-        const player = world.getAllPlayers()[0];
-        const { dimension, location } = removedEntity;
-        system.run(() => forcePlaceBlock(player, location, dimension));
-    }
+    if (removedEntity.typeId !== "carry_throw:block") return;
+    const carriedBlock = world.getAllPlayers().find(p => blockData.get(p.id)?.id === removedEntity.id);
+    if (!carriedBlock) return;
+    system.run(() => forcePlaceBlock(carriedBlock, carriedBlock.location, carriedBlock.dimension));
 });
 
 world.beforeEvents.playerBreakBlock.subscribe(e => { if (carryEntityData.has(e.player.id)) e.cancel = true; });
