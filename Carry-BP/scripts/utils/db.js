@@ -72,7 +72,9 @@ export const entityProperties = [
     { typeId: "minecraft:polar_bear", weight: 5 },
     { typeId: "minecraft:panda", weight: 5 },
     { typeId: "minecraft:iron_golem", weight: 5 },
-    { typeId: "minecraft:ravager", weight: 5 }
+    { typeId: "minecraft:ravager", weight: 5 },
+    { typeId: "minecraft:warden", weight: 5 }
+
     // -------------------------------------------------------------- Weight
 ];
 
@@ -111,39 +113,6 @@ export const horizontalDoubleBlocks = new Set([
     "minecraft:weathered_copper_chest",
     "minecraft:bed",
     "minecraft:straw_bed",
-]);
-
-export const verticalDoubleBlocks = new Set([
-    "minecraft:wooden_door",
-    "minecraft:spruce_door",
-    "minecraft:birch_door",
-    "minecraft:jungle_door",
-    "minecraft:acacia_door",
-    "minecraft:dark_oak_door",
-    "minecraft:crimson_door",
-    "minecraft:warped_door",
-    "minecraft:mangrove_door",
-    "minecraft:bamboo_door",
-    "minecraft:cherry_door",
-    "minecraft:pale_oak_door",
-    "minecraft:poplar_door",
-    "minecraft:iron_door",
-    "minecraft:copper_door",
-    "minecraft:exposed_copper_door",
-    "minecraft:weathered_copper_door",
-    "minecraft:oxidized_copper_door",
-    "minecraft:waxed_copper_door",
-    "minecraft:waxed_exposed_copper_door",
-    "minecraft:waxed_weathered_copper_door",
-    "minecraft:waxed_oxidized_copper_door",
-    "minecraft:tall_grass",
-    "minecraft:large_fern",
-    "minecraft:sunflower",
-    "minecraft:lilac",
-    "minecraft:rose_bush",
-    "minecraft:peony",
-    "minecraft:pitcher_plant",
-    "minecraft:seagrass"
 ]);
 
 export const texts = {

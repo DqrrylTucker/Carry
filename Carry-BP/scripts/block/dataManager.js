@@ -6,10 +6,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { world, system, StructureSaveMode, EntityComponentTypes } from "@minecraft/server";
+import { world, system, StructureSaveMode, EntityComponentTypes, ItemStack } from "@minecraft/server";
 import { carryEntityData } from "../entity/carry";
 import { managePlayerData } from "../player/dataManager";
-import { excludeEntities, horizontalDoubleBlocks, verticalDoubleBlocks } from "../utils/db";
+import { excludeEntities, horizontalDoubleBlocks } from "../utils/db";
 
 export const blockData = new Map();
 
@@ -29,14 +29,14 @@ export function saveBlock(player, block, e) {
         try { entityBlock.triggerEvent(block.typeId.split(":")[1]); } catch { }
 
         carryEntityData.set(player.id, { id: entityBlock.id, typeId: entityBlock.typeId });
-        blockData.set(player.id, { id: entityBlock.id, typeId: block.typeId });
+        blockData.set(player.id, { id: entityBlock.id });
 
         managePlayerData({ Player: player, Target: entityBlock });
         player.playSound("mob.chicken.plop");
 
         if (horizontalDoubleBlocks.has(block.typeId))
             saveHorizontalBlock(player, block, identifier);
-        else if (verticalDoubleBlocks.has(block.typeId))
+        else if (block.permutation.getState("upper_block_bit"))
             saveVerticalBlock(player, block, identifier);
         else
             world.structureManager.createFromWorld(
@@ -103,39 +103,70 @@ function saveHorizontalBlock(player, block, identifier) {
         return;
     }
 
-    const blockLocs = [
-        { x: block.location.x + 1, y: block.location.y, z: block.location.z },
-        { x: block.location.x, y: block.location.y, z: block.location.z - 1 },
-        { x: block.location.x, y: block.location.y, z: block.location.z + 1 },
-        { x: block.location.x - 1, y: block.location.y, z: block.location.z }
-    ];
+    const blockDir = block.permutation.getState("minecraft:cardinal_direction");
 
-    const blockContainer = block.getComponent(EntityComponentTypes.Inventory).container;
+    let sideLocs = [];
+    if (blockDir === "north" || blockDir === "south")
+        sideLocs = [
+            { x: block.location.x + 1, y: block.location.y, z: block.location.z },
+            { x: block.location.x - 1, y: block.location.y, z: block.location.z }
+        ];
 
-    for (const blockLoc of blockLocs) {
-        const sideBlock = player.dimension.getBlock(blockLoc);
-        const sideContainer = sideBlock.getComponent(EntityComponentTypes.Inventory)?.container;
+    else if (blockDir === "east" || blockDir === "west")
+        sideLocs = [
+            { x: block.location.x, y: block.location.y, z: block.location.z + 1 },
+            { x: block.location.x, y: block.location.y, z: block.location.z - 1 }
+        ];
 
-        if (blockContainer.size > 27) { // çift sandıkların boyutu 54 olduğu için güvenli kontrol
-            if (sideBlock.typeId !== block.typeId || sideContainer?.size < 27) continue;
+    const blockContainer = block.getComponent(EntityComponentTypes.Inventory)?.container;
+
+    if (blockContainer.size > 27)
+        for (const sideLoc of sideLocs) {
+            const sideBlock = player.dimension.getBlock(sideLoc);
+            if (sideBlock.typeId !== block.typeId) continue;
+
+            const sideContainer = sideBlock.getComponent(EntityComponentTypes.Inventory)?.container;
+
+            let testSlot = 0;
+            for (let i = 0; i < blockContainer.size; i++)
+                if (!blockContainer.getItem(i)) {
+                    testSlot = i;
+                    break;
+                }
+
+            const originalItem = blockContainer.getItem(testSlot); // İçindeki eşyaları koru
+            // İkili sandık olup olmadığını test etmek için benzersiz bariyer eşyası üret
+            const identifierItem = "19FB6rDKGOtEzw2hXTu6VMsJxUIheoGbAaRKyg7YyY84BTRiC3";
+            const testItem = new ItemStack("minecraft:barrier", 1);
+            testItem.nameTag = identifierItem;
+
+            blockContainer.setItem(testSlot, testItem);
+
+            const checkItem = sideContainer.getItem(testSlot);
+
+            blockContainer.setItem(testSlot, originalItem); // İçindeki eşyaları set et
+
+            // Eğer benzersiz bariyer eşyası yanındaki sandığa geçemediyse atla
+            if (checkItem?.typeId !== "minecraft:barrier" || checkItem?.nameTag !== identifierItem) continue;
+
             world.structureManager.createFromWorld(
                 identifier,
-                player.dimension, block.location, blockLoc,
+                player.dimension, block.location, sideLoc,
                 { saveMode: StructureSaveMode.World, includeBlocks: true, includeEntities: false }
             );
+
             for (let i = 0; i < sideContainer.size; i++) sideContainer.setItem(i, undefined);
+
             sideBlock.setType("minecraft:air");
+            break;
         }
 
-        else {
-            world.structureManager.createFromWorld(
-                identifier,
-                player.dimension, block.location, block.location,
-                { saveMode: StructureSaveMode.World, includeBlocks: true, includeEntities: false }
-            );
-        }
-        break;
-    }
+    else
+        world.structureManager.createFromWorld(
+            identifier,
+            player.dimension, block.location, block.location,
+            { saveMode: StructureSaveMode.World, includeBlocks: true, includeEntities: false }
+        );
 }
 
 function saveVerticalBlock(player, block, identifier) {
@@ -187,7 +218,7 @@ export function placeBlock(player, target) {
 
         if (target.location.y < min || target.location.y > max) return;
 
-        const block = target.dimension.getBlock(target.location);
+        const block = target.dimension.getBlock({ x: target.location.x, y: target.location.y + 0.5, z: target.location.z });
         if (!block || !block?.isValid) return;
 
         const excludeTypes = excludeEntities.slice(9);
@@ -198,9 +229,9 @@ export function placeBlock(player, target) {
             return;
         }
 
-        block.dimension.runCommand(`setblock ${block.x} ${block.y} ${block.z} air destroy`); // Güvenli bir şekilde kırıyorum
-
         if (duration >= tolerance) {
+            block.dimension.runCommand(`setblock ${block.x} ${block.y} ${block.z} air destroy`); // Güvenli bir şekilde kır
+
             // Tolerans kullanarak blok katı bir bloğun üstünde ise bloğu koyduktan sonra verileri temizle
             try {
                 world.structureManager.place(

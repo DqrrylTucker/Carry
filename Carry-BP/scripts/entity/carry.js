@@ -25,7 +25,12 @@ class EntityComponentManager {
         this.isHeightRange = this.entity.location.y < min || this.entity.location.y >= max;
     }
 
-    entityHealthShow() { if (!carryEntityData.get(this.player.id)?.power) this.player.onScreenDisplay.setActionBar("[ " + (carryEntityData.get(this.player.id).health ?? 0.50) + " ]"); }
+    entityHealthShow() {
+        if (carryEntityData.get(this.player.id)?.power) return;
+
+        const entityHealth = this.entity.getComponent(EntityComponentTypes.Health)?.currentValue.toFixed(1) ?? 1; // Küsarıtlı can çıkabileceği için toFixed ile düzeltiyorum
+        this.player.onScreenDisplay.setActionBar("[ " + entityHealth + " ]");
+    }
 
     suffocationBlock() {
         if (this.isHeightRange) return;
@@ -210,9 +215,7 @@ export function takeEntity(player, target, e) {
     const offHand = player.getComponent(EntityComponentTypes.Equippable)?.getEquipment(EquipmentSlot.Offhand);
 
     if (!mainHand && !offHand) {
-        const targetHealth = target.getComponent(EntityComponentTypes.Health)?.currentValue.toFixed(1); // Küsarıtlı can çıkabileceği için toFixed ile düzeltiyorum
-
-        carryEntityData.set(player.id, { id: target.id, typeId: target.typeId, health: targetHealth });
+        carryEntityData.set(player.id, { id: target.id, typeId: target.typeId });
 
         const unlockAbilityManager = new UnlockAbilityManager(player);
         unlockAbilityManager.enderman();

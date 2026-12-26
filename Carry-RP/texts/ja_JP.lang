@@ -1,0 +1,35 @@
+## config.js
+tutorial.form.title=遊び方
+
+tutorial.form.body=チュートリアル
+tutorial.form.label=スニークしながら操作でモブを持ち上げる\n\nモブを攻撃して離す、または投げる\n\n持ち上げたモブを操作して投げる強さを調整\n\nモブを持ち上げた状態でスニークしながら操作して能力を選択
+
+tutorial.form.button=次回から表示しない
+
+## carry.js
+mob.carry.warn=両手がふさがっています！
+
+## ride.js
+rode.player=しゃがむかジャンプでプレイヤーから降りる
+carried.player=スニークしてからジャンプでプレイヤーを降ろす
+
+## ability.js
+unlocked.ghast=差出人に返送！ [解放済み]
+unlocked.breeze=宇宙を探検しよう！ [解放済み]
+unlocked.enderman=エンダーマンを持ち上げるとはね！ [解放済み]
+unlocked.creeper=ちょっとしたイタズラ！ [解放済み]
+unlocked.snowgolem=気長に待とう、いつか冷たい一発を投げてやろう！ [解放済み]
+unlocked.blaze=ヒートブラスト！ [解放済み]
+unlocked.warden=大変動！ [解放済み]
+unlocked.potato=小さな嘘！ [解放済み]
+unlocked.phantom=悪い夢。 [解放済み]
+
+howToUnlock.ghast=自分に矢を1本射る [未解放]
+howToUnlock.breeze=モブを3体打ち上げる [未解放]
+howToUnlock.enderman=エンダーマンを持ち上げる [未解放]
+howToUnlock.creeper=クリーパーを持ち上げて爆発させる [未解放]
+howToUnlock.snowgolem=スノーゴーレムを持ち上げてダメージを受ける [未解放]
+howToUnlock.blaze=ブレイズの火の玉からダメージを受ける [未解放]
+howToUnlock.warden=溺水ダメージを受ける [未解放]
+howToUnlock.potato=植えられたジャガイモを持ち上げる [未解放]
+howToUnlock.phantom=ベッドで寝る [未解放]
