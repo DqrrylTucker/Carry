@@ -41,3 +41,15 @@ A fun add-on that lets you pick up, throw, and stack mobs on top of each other i
 ## ⚙️ Requirements & Compatibility
 
 *   🟢 **No Experimental Settings:** Play right away without needing **Beta APIs** or any other experimental toggles.
+
+***
+
+## 🛠️ Permission Settings _(Added in v1.7.0)_
+
+Want to customize how the add-on works or restrict certain features on your server? You can open the in-game settings menu anytime by running the following command in chat:
+
+```
+/tag @s add open_carrythrow_settings
+```
+
+<img width="854" height="480" alt="recording-2026-12-27-122455-webp" src="https://github.com/user-attachments/assets/b7308f07-8a44-42ac-a5ec-39bd4dc39ca9" />
