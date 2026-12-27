@@ -39,7 +39,7 @@ export function addonPermissionSettings() {
     form.show(player).then(response => {
         if (response.canceled) return;
 
-        const [carryEntities, carryBlock, ability, ridePlayers, rideMobs] = response.formValues;
+        const [carryEntities, carryBlock, ridePlayers, rideMobs, ability] = response.formValues;
 
         addonPermissions.carryBlock = carryBlock ? true : false;
         addonPermissions.carryEntities = carryEntities ? true : false;

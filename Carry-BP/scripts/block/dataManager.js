@@ -247,7 +247,7 @@ export function placeBlock(player, target) {
     });
 }
 
-export async function forcePlaceBlock(player, blockLocation, dimension) {
+export function forcePlaceBlock(player, blockLocation, dimension) {
     if (!world.structureManager.get("blockId:" + player.id)) return;
 
     const block = dimension.getBlock(blockLocation);
