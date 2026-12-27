@@ -52,4 +52,8 @@ Want to customize how the add-on works or restrict certain features on your serv
 /tag @s add open_carrythrow_settings
 ```
 
+<<<<<<< HEAD
 <img width="854" height="480" alt="recording-2026-12-27-122455-webp" src="https://github.com/user-attachments/assets/b7308f07-8a44-42ac-a5ec-39bd4dc39ca9" />
+=======
+<img width="854" height="480" alt="recording-2026-12-27-122455-webp" src="https://github.com/user-attachments/assets/b7308f07-8a44-42ac-a5ec-39bd4dc39ca9" />
+>>>>>>> 196a8ed0285cfda8cda5f79c0d2488ed7bc304f6
