@@ -33,3 +33,12 @@ howToUnlock.blaze=Blaze'in attığı ateş topundan hasar yiyin [KILITLI]
 howToUnlock.warden=Boğulma hasarı alın [KILITLI]
 howToUnlock.potato=Ekilmiş patatesi taşıyın [KILITLI]
 howToUnlock.phantom=Bir yatakta uyuyun [KILITLI]
+
+## init.js
+carrythrow.settings.title=Ayarlar
+carrythrow.settings.carryEntities=Varlıkları Taşı
+carrythrow.settings.carryBlocks=Blokları Taşı
+carrythrow.settings.ridePlayers=Oyunculara Binme
+carrythrow.settings.rideMobs=Yaratıklara Binme
+carrythrow.settings.allowAbility=Yeteneğe İzin Ver
+carrythrow.settings.submitButton=Ayarları Kaydet

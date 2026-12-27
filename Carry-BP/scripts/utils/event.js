@@ -12,7 +12,7 @@ import { managePlayerData } from "../player/dataManager";
 import { abilityBar, UnlockAbilityManager } from "../player/ability";
 import { addEntityRide, clearEntityCarrier, clearEntityRide } from "../entity/ride";
 import { blockData, forcePlaceBlock, placeBlock, saveBlock } from "../block/dataManager";
-import { addonTutorial, DiskToRAM } from "./init";
+import { addonPermissions, addonTutorial, DiskToRAM } from "./init";
 
 world.beforeEvents.playerLeave.subscribe(e => {
     const player = e.player;
@@ -31,13 +31,13 @@ world.beforeEvents.playerInteractWithEntity.subscribe(e => {
     const { player, target } = e;
 
     if (carryEntityData.get(player.id)?.id === target.id) {
-        abilityBar(player, e);
+        if (addonPermissions.ability) abilityBar(player, e);
         powerCount({ Player: player, EventCancel: e });
         return;
     }
 
-    if (target.typeId === "minecraft:player") addEntityRide({ Player: player, Target: target });
-    takeEntity(player, target, e);
+    if (target.typeId === "minecraft:player" && addonPermissions.ridePlayers) addEntityRide({ Player: player, Target: target });
+    if (addonPermissions.carryEntities) takeEntity(player, target, e);
 });
 
 world.beforeEvents.explosion.subscribe(e => {
@@ -63,7 +63,7 @@ world.beforeEvents.playerInteractWithBlock.subscribe(e => {
 
     if (!mainHand && !offHand) {
         manager.potato(block);
-        saveBlock(player, block, e);
+        if (addonPermissions.carryBlock) saveBlock(player, block, e);
     }
 
     system.run(() => manager.phantom(player));

@@ -7,10 +7,49 @@
  */
 
 import { world, system } from "@minecraft/server";
-import { ActionFormData } from "@minecraft/server-ui";
+import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { abilityData } from "../player/ability";
 import { abilities } from "./db";
 import { riderData } from "../entity/ride";
+
+export let addonPermissions = {
+    carryBlock: true,
+    carryEntities: true,
+    ability: true,
+    ridePlayers: true,
+    rideMobs: true
+};
+
+export function addonPermissionSettings() {
+    const player = world.getAllPlayers().find(p => p.hasTag("open_carrythrow_settings"));
+
+    if (!player) return;
+    player.removeTag("open_carrythrow_settings");
+
+    const form = new ModalFormData();
+
+    form.title({ translate: "carrythrow.settings.title" });
+    form.toggle({ translate: "carrythrow.settings.carryEntities" }, { defaultValue: addonPermissions.carryEntities });
+    form.toggle({ translate: "carrythrow.settings.carryBlocks" }, { defaultValue: addonPermissions.carryBlock });
+    form.toggle({ translate: "carrythrow.settings.ridePlayers" }, { defaultValue: addonPermissions.ridePlayers });
+    form.toggle({ translate: "carrythrow.settings.rideMobs" }, { defaultValue: addonPermissions.rideMobs });
+    form.toggle({ translate: "carrythrow.settings.allowAbility" }, { defaultValue: addonPermissions.ability });
+    form.submitButton({ translate: "carrythrow.settings.submitButton" })
+
+    form.show(player).then(response => {
+        if (response.canceled) return;
+
+        const [carryEntities, carryBlock, ability, ridePlayers, rideMobs] = response.formValues;
+
+        addonPermissions.carryBlock = carryBlock ? true : false;
+        addonPermissions.carryEntities = carryEntities ? true : false;
+        addonPermissions.ability = ability ? true : false;
+        addonPermissions.ridePlayers = ridePlayers ? true : false;
+        addonPermissions.rideMobs = rideMobs ? true : false;
+
+        world.setDynamicProperty("addonPermissions", JSON.stringify(addonPermissions));
+    });
+}
 
 export function addonTutorial(player) {
     system.runTimeout(() => {
@@ -38,6 +77,9 @@ export function DiskToRAM({ Player, WorldLoadEvent }) {
     if (WorldLoadEvent) {
         const carrier = world.getAllPlayers().find(p => Player.getDynamicProperty("rode") === p.id);
         if (carrier) riderData.set(Player.id, { id: carrier.id, level: 1 });
+
+        const addonPermissionsData = world.getDynamicProperty("addonPermissions");
+        if (addonPermissionsData) addonPermissions = JSON.parse(addonPermissionsData);
     }
 
     const ab = abilityData.get(Player.id) ?? {};

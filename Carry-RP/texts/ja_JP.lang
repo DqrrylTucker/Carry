@@ -33,3 +33,12 @@ howToUnlock.blaze=ブレイズの火の玉からダメージを受ける [未解
 howToUnlock.warden=溺水ダメージを受ける [未解放]
 howToUnlock.potato=植えられたジャガイモを持ち上げる [未解放]
 howToUnlock.phantom=ベッドで寝る [未解放]
+
+## init.js
+carrythrow.settings.title=設定
+carrythrow.settings.carryEntities=エンティティを運ぶ
+carrythrow.settings.carryBlocks=ブロックを運ぶ
+carrythrow.settings.ridePlayers=プレイヤーに乗る
+carrythrow.settings.rideMobs=モブに乗る
+carrythrow.settings.allowAbility=アビリティを許可
+carrythrow.settings.submitButton=設定を保存

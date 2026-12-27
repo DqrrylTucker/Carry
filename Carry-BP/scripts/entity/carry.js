@@ -12,6 +12,7 @@ import { managePlayerData } from "../player/dataManager";
 import { entityProperties, excludeBlocks, excludeEntities, sounds } from "../utils/db";
 import { addEntityRide, clearEntityRide, riderData } from "./ride";
 import { placeBlock } from "../block/dataManager";
+import { addonPermissions } from "../utils/init";
 
 export const carryEntityData = new Map();
 
@@ -254,7 +255,7 @@ export function pushEntity(player, target, e) {
         const useAbilityManager = new UseAbilityManager({ Player: player, ViewDirection: viewDirection, Power: power, Target: target, PushEntityLoc: pushEntityLoc });
 
         unlockAbilityManager.breeze();
-        useAbilityManager.engine();
+        if (addonPermissions.ability || addonPermissions.rideMobs) useAbilityManager.engine();
 
         target.typeId === "minecraft:player" ?
             system.runTimeout(() => {
@@ -267,5 +268,5 @@ export function pushEntity(player, target, e) {
         return;
     }
 
-    if (target.typeId !== "minecraft:player") addEntityRide({ Player: player, Target: target });
+    if (target.typeId !== "minecraft:player" && addonPermissions.rideMobs) addEntityRide({ Player: player, Target: target });
 }

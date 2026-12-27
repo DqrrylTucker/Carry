@@ -33,3 +33,12 @@ howToUnlock.blaze=Take damage from a Blaze's fireball [LOCKED]
 howToUnlock.warden=Take drowning damage [LOCKED]
 howToUnlock.potato=Carry a planted potato [LOCKED]
 howToUnlock.phantom=Sleep in a bed [LOCKED]
+
+## init.js
+carrythrow.settings.title=Settings
+carrythrow.settings.carryEntities=Carry Entities
+carrythrow.settings.carryBlocks=Carry Blocks
+carrythrow.settings.allowAbility=Allow Ability
+carrythrow.settings.ridePlayers=Ride Players
+carrythrow.settings.rideMobs=Ride Mobs
+carrythrow.settings.submitButton=Save Settings

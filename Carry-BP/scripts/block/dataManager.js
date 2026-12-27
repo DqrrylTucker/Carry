@@ -58,12 +58,13 @@ export function saveBlock(player, block, e) {
 }
 
 function saveHorizontalBlock(player, block, identifier) {
-    if (block.typeId === "minecraft:bed" || block.typeId === "minecraft:straw_bed") {
-        const perm = block.permutation;
-        const isHead = perm.getState("head_piece_bit"); // Yatağın yastık kısmını al
+    const perm = block.permutation;
 
-        // Soldaki state'ti boş ise sağdakine geç
-        const direction = perm.getState("minecraft:cardinal_direction") ?? perm.getState("direction");
+    // Soldaki state'ti boş ise sağdakine geç
+    const direction = perm.getState("minecraft:cardinal_direction") ?? perm.getState("direction");
+
+    if (block.typeId === "minecraft:bed" || block.typeId === "minecraft:straw_bed") {
+        const isHead = perm.getState("head_piece_bit"); // Yatağın yastık kısmını al
 
         const dirOffsets = {
             0: { x: 0, z: 1 },
@@ -103,16 +104,14 @@ function saveHorizontalBlock(player, block, identifier) {
         return;
     }
 
-    const blockDir = block.permutation.getState("minecraft:cardinal_direction");
-
     let sideLocs = [];
-    if (blockDir === "north" || blockDir === "south")
+    if (direction === "north" || direction === "south")
         sideLocs = [
             { x: block.location.x + 1, y: block.location.y, z: block.location.z },
             { x: block.location.x - 1, y: block.location.y, z: block.location.z }
         ];
 
-    else if (blockDir === "east" || blockDir === "west")
+    else if (direction === "east" || direction === "west")
         sideLocs = [
             { x: block.location.x, y: block.location.y, z: block.location.z + 1 },
             { x: block.location.x, y: block.location.y, z: block.location.z - 1 }
