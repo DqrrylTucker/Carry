@@ -36,9 +36,9 @@ howToUnlock.phantom=Поспите в кровати [ЗАБЛОКИРОВАНО
 
 ## init.js
 carrythrow.settings.title=Настройки
-carrythrow.settings.carryEntities=Перенос сущностей
-carrythrow.settings.carryBlocks=Перенос блоков
-carrythrow.settings.ridePlayers=Езда на игроках
-carrythrow.settings.rideMobs=Езда на мобах
-carrythrow.settings.allowAbility=Разрешить способности
-carrythrow.settings.submitButton=Сохранить настройки
+carrythrow.settings.carryEntities=Перенос Сущностей
+carrythrow.settings.carryBlocks=Перенос Блоков
+carrythrow.settings.ridePlayers=Езда На Игроках
+carrythrow.settings.rideMobs=Езда На Мобах
+carrythrow.settings.allowAbilities=Разрешить Способности
+carrythrow.settings.submitButton=Сохранить Настройки

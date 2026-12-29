@@ -40,5 +40,5 @@ carrythrow.settings.carryEntities=エンティティを運ぶ
 carrythrow.settings.carryBlocks=ブロックを運ぶ
 carrythrow.settings.ridePlayers=プレイヤーに乗る
 carrythrow.settings.rideMobs=モブに乗る
-carrythrow.settings.allowAbility=アビリティを許可
+carrythrow.settings.allowAbilities=複数のアビリティを許可
 carrythrow.settings.submitButton=設定を保存

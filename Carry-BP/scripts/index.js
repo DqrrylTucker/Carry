@@ -10,13 +10,13 @@ import { system } from "@minecraft/server";
 import { entityCarrying, powerCount } from "./entity/carry";
 import { playerAnimation } from "./player/dataManager";
 import { entityRiding } from "./entity/ride";
-import { addonPermissionSettings } from "./utils/init";
+import { addonSettingsForm } from "./utils/init";
 import "./utils/event";
 
 system.runInterval(() => {
     entityCarrying();
     entityRiding();
-    addonPermissionSettings();
+    addonSettingsForm();
 });
 
 system.runInterval(() => powerCount(), 3);

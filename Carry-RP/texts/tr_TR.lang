@@ -40,5 +40,5 @@ carrythrow.settings.carryEntities=Varlıkları Taşı
 carrythrow.settings.carryBlocks=Blokları Taşı
 carrythrow.settings.ridePlayers=Oyunculara Binme
 carrythrow.settings.rideMobs=Yaratıklara Binme
-carrythrow.settings.allowAbility=Yeteneğe İzin Ver
+carrythrow.settings.allowAbilities=Yeteneklere İzin Ver
 carrythrow.settings.submitButton=Ayarları Kaydet

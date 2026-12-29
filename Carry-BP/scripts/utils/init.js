@@ -12,15 +12,17 @@ import { abilityData } from "../player/ability";
 import { abilities } from "./db";
 import { riderData } from "../entity/ride";
 
-export let addonPermissions = {
+export let addonSettings = {
     carryBlock: true,
     carryEntities: true,
-    ability: true,
+    allowAbilities: true,
     ridePlayers: true,
-    rideMobs: true
+    rideMobs: true,
+    showCarriedEntityHealth: true,
+    maxCarryPower: 5
 };
 
-export function addonPermissionSettings() {
+export function addonSettingsForm() {
     const player = world.getAllPlayers().find(p => p.hasTag("open_carrythrow_settings"));
 
     if (!player) return;
@@ -29,25 +31,27 @@ export function addonPermissionSettings() {
     const form = new ModalFormData();
 
     form.title({ translate: "carrythrow.settings.title" });
-    form.toggle({ translate: "carrythrow.settings.carryEntities" }, { defaultValue: addonPermissions.carryEntities });
-    form.toggle({ translate: "carrythrow.settings.carryBlocks" }, { defaultValue: addonPermissions.carryBlock });
-    form.toggle({ translate: "carrythrow.settings.ridePlayers" }, { defaultValue: addonPermissions.ridePlayers });
-    form.toggle({ translate: "carrythrow.settings.rideMobs" }, { defaultValue: addonPermissions.rideMobs });
-    form.toggle({ translate: "carrythrow.settings.allowAbility" }, { defaultValue: addonPermissions.ability });
-    form.submitButton({ translate: "carrythrow.settings.submitButton" })
+    form.toggle({ translate: "carrythrow.settings.carryEntities" }, { defaultValue: addonSettings.carryEntities });
+    form.toggle({ translate: "carrythrow.settings.carryBlocks" }, { defaultValue: addonSettings.carryBlock });
+    form.toggle({ translate: "carrythrow.settings.ridePlayers" }, { defaultValue: addonSettings.ridePlayers });
+    form.toggle({ translate: "carrythrow.settings.rideMobs" }, { defaultValue: addonSettings.rideMobs });
+    form.toggle({ translate: "carrythrow.settings.allowAbilities" }, { defaultValue: addonSettings.allowAbilities });
+    form.toggle("Show Carried Entity Health", { defaultValue: addonSettings.showCarriedEntityHealth });
+    form.slider("Max Carry Power", 0, 10, { defaultValue: addonSettings.maxCarryPower });
+    form.submitButton({ translate: "carrythrow.settings.submitButton" });
 
     form.show(player).then(response => {
         if (response.canceled) return;
 
-        const [carryEntities, carryBlock, ridePlayers, rideMobs, ability] = response.formValues;
+        addonSettings.carryBlock = response.formValues[0];
+        addonSettings.carryEntities = response.formValues[1];
+        addonSettings.ridePlayers = response.formValues[2];
+        addonSettings.rideMobs = response.formValues[3];
+        addonSettings.allowAbilities = response.formValues[4];
+        addonSettings.showCarriedEntityHealth = response.formValues[5];
+        addonSettings.maxCarryPower = response.formValues[6];
 
-        addonPermissions.carryBlock = carryBlock ? true : false;
-        addonPermissions.carryEntities = carryEntities ? true : false;
-        addonPermissions.ability = ability ? true : false;
-        addonPermissions.ridePlayers = ridePlayers ? true : false;
-        addonPermissions.rideMobs = rideMobs ? true : false;
-
-        world.setDynamicProperty("addonPermissions", JSON.stringify(addonPermissions));
+        world.setDynamicProperty("addonSettings", JSON.stringify(addonSettings));
     });
 }
 
@@ -78,8 +82,8 @@ export function DiskToRAM({ Player, WorldLoadEvent }) {
         const carrier = world.getAllPlayers().find(p => Player.getDynamicProperty("rode") === p.id);
         if (carrier) riderData.set(Player.id, { id: carrier.id, level: 1 });
 
-        const addonPermissionsData = world.getDynamicProperty("addonPermissions");
-        if (addonPermissionsData) addonPermissions = JSON.parse(addonPermissionsData);
+        const addonSettingsData = world.getDynamicProperty("addonSettings");
+        if (addonSettingsData) addonSettings = JSON.parse(addonSettingsData);
     }
 
     const ab = abilityData.get(Player.id) ?? {};

@@ -11,7 +11,7 @@ import { carryEntityData } from "../entity/carry";
 import { addEntityRide, clearEntityCarrier, clearEntityRide } from "../entity/ride";
 import { abilities, entityProperties, excludeEntities, texts } from "../utils/db";
 import { blockData } from "../block/dataManager";
-import { addonPermissions } from "../utils/init";
+import { addonSettings } from "../utils/init";
 
 export const abilityData = new Map();
 
@@ -178,7 +178,7 @@ export class UseAbilityManager {
                 location: this.target.location, maxDistance: 1.70, excludeTypes: excludeEntities.slice(1)
             }).filter(m => m.id !== this.target.id && m.id !== this.player.id);
 
-            if (addonPermissions.rideMobs && !addonPermissions.ability) {
+            if (addonSettings.rideMobs && !addonSettings.allowAbilities) {
                 this.normal(runIntervalId, runTimeOutId);
                 return;
             }

@@ -12,7 +12,7 @@ import { managePlayerData } from "../player/dataManager";
 import { entityProperties, excludeBlocks, excludeEntities, sounds } from "../utils/db";
 import { addEntityRide, clearEntityRide, riderData } from "./ride";
 import { placeBlock } from "../block/dataManager";
-import { addonPermissions } from "../utils/init";
+import { addonSettings } from "../utils/init";
 
 export const carryEntityData = new Map();
 
@@ -156,7 +156,7 @@ export function entityCarrying() {
         entity.teleport(targetLoc, { facingLocation: targetFacingLocation });
 
         const manager = new EntityComponentManager(player, entity);
-        manager.entityHealthShow(); // Taşınan mob'un canını göster
+        if (addonSettings.showCarriedEntityHealth) manager.entityHealthShow(); // Taşınan mob'un canını göster
         manager.suffocationBlock(); // Blok içine sıkışmasını engellemek için
         manager.useEntityProperties(); // Mob'un özelliklerini kullanma (ağırlık, dondurma efektleri vb.)
     }
@@ -179,7 +179,7 @@ export function powerCount({ Player, EventCancel } = {}) {
 
         data.power = data.power ?? 0;
 
-        if (data.powerCount && data.power < 5) {
+        if (data.powerCount && data.power < addonSettings.maxCarryPower) {
             system.run(() => player.playSound(sounds.carry.powerCount, { pitch: 2 }));
             data.power = data.power + 1;
         }
@@ -255,7 +255,7 @@ export function pushEntity(player, target, e) {
         const useAbilityManager = new UseAbilityManager({ Player: player, ViewDirection: viewDirection, Power: power, Target: target, PushEntityLoc: pushEntityLoc });
 
         unlockAbilityManager.breeze();
-        if (addonPermissions.ability || addonPermissions.rideMobs) useAbilityManager.engine();
+        if (addonSettings.allowAbilities || addonSettings.rideMobs) useAbilityManager.engine();
 
         target.typeId === "minecraft:player" ?
             system.runTimeout(() => {
@@ -268,5 +268,5 @@ export function pushEntity(player, target, e) {
         return;
     }
 
-    if (target.typeId !== "minecraft:player" && addonPermissions.rideMobs) addEntityRide({ Player: player, Target: target });
+    if (target.typeId !== "minecraft:player" && addonSettings.rideMobs) addEntityRide({ Player: player, Target: target });
 }
